@@ -4,224 +4,453 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>千面画廊 · PRISM GALLERY</title>
-<meta name="description" content="25 种风格的人像被棱镜撕成碎片、随机拼合成一张脸 —— 每一次重组都是全新的切法。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 28 26 4 26Z' fill='none' stroke='%238a6bff' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="description" content="25 种风格的人像被棱镜切分、随机拼合成同一张脸——支持真 Voronoi 晶面、撕纸拼贴与光谱切片三种光学切法与 25 镜图鉴。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 28 26 4 26Z' fill='none' stroke='%239b82ff' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 /* ============================================================
-   千面画廊 — PRISM GALLERY
-   基调：纯黑展厅 + 光谱辉光碎片 + 衬线大标题 + 尘埃粒子
-   概念：棱镜分光 = 风格光谱，25 块碎片各取一色
+   千面画廊 — PRISM GALLERY (Refactored Optical Exhibition)
+   基调：纯黑光学展厅 + 真 Voronoi 晶面棱镜 + 响应式光谱辉光
    ============================================================ */
 :root{
-  --bg:#050607;
-  --ink:#e8ebee;
-  --dim:#8b949c;
-  --dim2:#5b646c;
-  --hair:rgba(255,255,255,.09);
-  --hair2:rgba(255,255,255,.16);
-  --pill:rgba(12,15,19,.66);
-  --violet:#8a6bff;
-  --serif:"Georgia","Times New Roman","Songti SC","STSong","SimSun",serif;
-  --sans:"PingFang SC","Microsoft YaHei","Helvetica Neue","Segoe UI",Arial,sans-serif;
-  --mono:"Cascadia Mono","JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+  --bg:#050608;
+  --surface:#0b0d12;
+  --ink:#eceff3;
+  --dim:#8c95a0;
+  --dim2:#57606b;
+  --hair:rgba(255,255,255,.085);
+  --hair2:rgba(255,255,255,.17);
+  --pill:rgba(12,15,21,.72);
+  --violet:#967cff;
+  --active-h:258;
+  --serif:"Songti SC","Noto Serif SC","STSong","Georgia","Times New Roman",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono","SFMono-Regular",ui-monospace,Consolas,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{min-height:100%}
+html,body{min-height:100%;overflow-x:hidden}
 body{
   background:var(--bg);
   color:var(--ink);
   font-family:var(--sans);
   -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
 }
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
-@media (pointer:fine){body,a,button,.shard{cursor:none}}
+@media (pointer:fine){body,a,button,.shard,.sheet-tile{cursor:none}}
 
-/* ---------- 背景层 ---------- */
+/* ---------- 背景氛围层 ---------- */
 #dust{position:fixed;inset:0;z-index:0;pointer-events:none}
-#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.58) 100%)}
+#vignette{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(62% 52% at 50% 48%, hsla(var(--active-h), 82%, 58%, .09) 0%, transparent 64%),
+    radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.68) 100%);
+  transition:background .6s ease;
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.32;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 80%);
+}
 
 /* ---------- 自定义光标 ---------- */
-#cursor{position:fixed;left:0;top:0;z-index:500;pointer-events:none;display:none}
+#cursor{position:fixed;left:0;top:0;z-index:600;pointer-events:none;display:none}
 @media (pointer:fine){#cursor{display:block}}
-#cursor .c-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#dfe5ea;left:-2px;top:-2px}
-#cursor .c-ring{position:absolute;width:26px;height:26px;border-radius:50%;border:1px solid rgba(232,235,238,.5);
-  left:-13px;top:-13px;transition:width .18s,height .18s,left .18s,top .18s,border-color .18s}
-#cursor.hover .c-ring{width:42px;height:42px;left:-21px;top:-21px;border-color:hsla(262,100%,78%,.8)}
+#cursor .c-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#eef2f6;left:-2px;top:-2px}
+#cursor .c-ring{
+  position:absolute;width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(236,239,243,.45);
+  left:-14px;top:-14px;
+  transition:width .2s cubic-bezier(.22,1,.36,1),height .2s cubic-bezier(.22,1,.36,1),left .2s,top .2s,border-color .2s;
+}
+#cursor.hover .c-ring{
+  width:44px;height:44px;left:-22px;top:-22px;
+  border-color:hsla(var(--active-h), 92%, 74%, .82);
+}
 
 /* ---------- 顶栏 ---------- */
-#topbar{position:fixed;top:0;left:0;right:0;height:62px;z-index:200;
-  display:flex;align-items:center;padding:0 28px;gap:16px}
-.logo{display:flex;align-items:center;gap:11px;white-space:nowrap}
-.logo svg{width:19px;height:19px;flex:none}
-.logo-cn{font-family:var(--serif);font-size:18px;letter-spacing:.14em;color:#eef1f4}
-.logo-en{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--dim2);margin-top:3px}
-.tb-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
-.tb-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  color:#c6cdd3;border:1px solid var(--hair);background:var(--pill);backdrop-filter:blur(8px);
-  transition:transform .2s,border-color .2s,color .2s}
-.tb-btn:hover{transform:scale(1.08);border-color:var(--hair2);color:#fff}
-.tb-btn.active{color:var(--violet);border-color:hsla(258,100%,72%,.5)}
-.tb-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tb-div{width:1px;height:18px;background:var(--hair2);margin:0 4px}
-.tb-link{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--dim);
-  padding:8px 4px;transition:color .25s}
-.tb-link:hover{color:#e8ebee}
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:66px;z-index:200;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 28px;gap:14px;
+  background:linear-gradient(180deg, rgba(5,6,8,.84) 0%, rgba(5,6,8,0) 100%);
+}
+.logo{display:inline-flex;align-items:center;gap:11px;white-space:nowrap;justify-self:start}
+.logo svg{width:20px;height:20px;flex:none}
+.logo-cn{font-family:var(--serif);font-size:17px;letter-spacing:.14em;color:#f1f4f8}
+.logo-en{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:var(--dim2);margin-top:2px}
 
-/* ---------- 舞台 ---------- */
-#stage{position:relative;z-index:2;min-height:100vh;min-height:100svh;
+/* 切法分段控制器 */
+.mode-switch{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:4px;border-radius:999px;
+  background:var(--pill);border:1px solid var(--hair);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.mode-btn{
+  padding:6px 14px;border-radius:999px;
+  font-size:11.5px;letter-spacing:.12em;color:var(--dim);
+  transition:background .22s ease,color .22s ease;
+}
+.mode-btn:hover{color:#e6ebf0}
+.mode-btn.active{
+  background:rgba(255,255,255,.11);color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+}
+
+.tb-actions{justify-self:end;display:flex;align-items:center;gap:9px}
+.tb-btn{
+  height:36px;min-width:36px;padding:0 11px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  color:#c8cfd7;border:1px solid var(--hair);background:var(--pill);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:11.5px;letter-spacing:.1em;
+  transition:transform .2s,border-color .2s,color .2s,background .2s;
+}
+.tb-btn.icon-only{width:36px;padding:0}
+.tb-btn:hover{transform:translateY(-1px);border-color:var(--hair2);color:#fff;background:rgba(22,27,36,.85)}
+.tb-btn.active{color:#c9bcff;border-color:hsla(258,100%,76%,.52);background:hsla(258,100%,72%,.12)}
+.tb-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tb-div{width:1px;height:18px;background:var(--hair2);margin:0 3px}
+.tb-link{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);
+  padding:7px 10px;border-radius:999px;border:1px solid transparent;
+  transition:color .22s,border-color .22s,background .22s;
+}
+.tb-link:hover{color:#f0f3f7;border-color:var(--hair);background:var(--pill)}
+
+/* ---------- 主舞台 ---------- */
+#stage{
+  position:relative;z-index:2;min-height:100vh;min-height:100svh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:96px 20px 48px;gap:30px}
+  padding:88px 20px 44px;gap:26px;overflow-x:clip;
+}
 .head{text-align:center}
-.kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.42em;color:var(--dim2);margin-bottom:14px}
-.title{font-family:var(--serif);font-weight:400;font-size:clamp(30px,6vw,46px);
-  letter-spacing:.22em;color:#f0f2f5;text-indent:.22em}
-.title .sep{color:var(--violet);margin:0 .08em}
-.sub{font-size:13px;color:var(--dim);letter-spacing:.12em;margin-top:14px;line-height:1.9}
+.kicker{
+  font-family:var(--mono);font-size:10px;letter-spacing:.42em;color:var(--dim2);
+  margin-bottom:12px;text-indent:.42em;
+}
+.title{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(30px,5.5vw,46px);
+  letter-spacing:.22em;color:#f3f5f8;text-indent:.22em;
+}
+.title .sep{color:var(--violet);margin:0 .06em}
+.sub{
+  font-size:13px;color:var(--dim);letter-spacing:.12em;margin-top:11px;line-height:1.85;
+}
 
-/* ---------- 拼图 ---------- */
-#mosaicWrap{position:relative;perspective:1300px}
-.halo{position:absolute;inset:-16%;border-radius:50%;pointer-events:none;z-index:0;
-  background:radial-gradient(circle,rgba(130,96,255,.13),rgba(56,178,255,.055) 46%,transparent 70%);
-  filter:blur(28px)}
-#mosaic{position:relative;width:min(560px,86vw);aspect-ratio:1;z-index:1}
-#mosaic::after{content:"";position:absolute;inset:0;background:rgba(4,5,8,.68);
-  opacity:0;pointer-events:none;transition:opacity .32s ease;z-index:50}
+/* ---------- 展框与拼图 ---------- */
+#mosaicFrame{
+  position:relative;padding:18px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(10,12,17,.36);
+  border-radius:6px;
+}
+/* 四角光学准星 */
+.reticle{position:absolute;width:14px;height:14px;pointer-events:none;border-color:rgba(255,255,255,.26);border-style:solid}
+.reticle.tl{top:-1px;left:-1px;border-width:1.5px 0 0 1.5px}
+.reticle.tr{top:-1px;right:-1px;border-width:1.5px 1.5px 0 0}
+.reticle.bl{bottom:-1px;left:-1px;border-width:0 0 1.5px 1.5px}
+.reticle.br{bottom:-1px;right:-1px;border-width:0 1.5px 1.5px 0}
+
+.frame-meta{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--dim2);
+  margin-bottom:12px;
+}
+.frame-meta .hl{color:hsl(var(--active-h), 88%, 74%);transition:color .3s}
+
+#mosaicWrap{position:relative;perspective:1350px}
+.halo{
+  position:absolute;inset:-18%;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle, hsla(var(--active-h), 92%, 62%, .18), hsla(calc(var(--active-h) + 52), 85%, 56%, .06) 48%, transparent 72%);
+  filter:blur(34px);transition:background .5s ease;
+}
+#mosaic{
+  position:relative;width:min(540px, 82vw);aspect-ratio:1;z-index:1;
+  background:#07080c;
+  box-shadow:0 28px 80px -24px rgba(0,0,0,.88);
+}
+#mosaic::after{
+  content:"";position:absolute;inset:0;background:rgba(4,5,9,.72);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:50;
+}
 #mosaic.hovering::after{opacity:1}
 
-.shard{position:absolute;inset:0;z-index:1;opacity:0;
+.shard{
+  position:absolute;inset:0;z-index:1;opacity:0;
   clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
-  filter:drop-shadow(0 0 4px hsl(var(--h,220) 90% 62% / .3));
-  transition:opacity .55s ease,
-             clip-path .55s cubic-bezier(.6,0,.25,1),
-             transform .32s ease,
-             filter .32s ease}
-.shard.nm{transition:opacity .55s ease,transform .32s ease,filter .32s ease}
+  background:linear-gradient(140deg, hsl(var(--h,220) 52% 20% / .82), hsl(calc(var(--h,220) + 38) 54% 9% / .92));
+  filter:drop-shadow(0 0 2.5px hsl(var(--h,220) 90% 62% / .32));
+  transition:opacity .52s ease,
+             clip-path .62s cubic-bezier(.55,0,.22,1),
+             transform .32s cubic-bezier(.22,1,.36,1),
+             filter .32s ease;
+  will-change:clip-path,transform;
+}
+.shard.nm{transition:opacity .52s ease,transform .32s ease,filter .32s ease}
 .shard.on{opacity:1}
-.shard:hover{z-index:60;transform:scale(1.045);
-  filter:drop-shadow(0 0 13px hsl(var(--h,220) 95% 66% / .6)) brightness(1.07)}
-.shard img{width:100%;height:100%;object-fit:cover;display:block;
-  opacity:0;transition:opacity .6s ease}
+.shard:hover{
+  z-index:60;transform:scale(1.045);
+  filter:drop-shadow(0 0 18px hsl(var(--h,220) 95% 66% / .68)) brightness(1.09);
+}
+.shard img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  opacity:0;transition:opacity .55s ease;
+}
 .shard img.ld{opacity:1}
-.ph{display:none;position:absolute;inset:0;flex-direction:column;
+.ph{
+  display:none;position:absolute;inset:0;flex-direction:column;
   align-items:center;justify-content:center;gap:7px;
-  background:linear-gradient(135deg,hsl(var(--h,220) 52% 19% / .94),hsl(calc(var(--h,220) + 42) 52% 9% / .94))}
+  background:linear-gradient(135deg,hsl(var(--h,220) 48% 18% / .96),hsl(calc(var(--h,220) + 42) 52% 9% / .96));
+}
 .shard.dead .ph{display:flex}
-.ph span{font-family:var(--mono);font-size:30px;color:rgba(255,255,255,.3)}
-.ph em{font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.32em;color:rgba(255,255,255,.16)}
+.ph span{font-family:var(--mono);font-size:28px;color:rgba(255,255,255,.32)}
+.ph em{font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.32em;color:rgba(255,255,255,.18)}
+
+/* 光谱标尺条 */
+.spec-bar{
+  margin-top:12px;display:flex;align-items:center;gap:3px;height:6px;
+}
+.spec-bar i{
+  flex:1;height:2px;border-radius:1px;
+  background:hsl(var(--h), 82%, 58%);opacity:.34;
+  transition:height .22s ease,opacity .22s ease;
+  cursor:pointer;
+}
+.spec-bar i:hover,.spec-bar i.hot{height:6px;opacity:1}
 
 /* ---------- 悬浮标签 ---------- */
-#tag{position:fixed;left:0;top:0;z-index:150;pointer-events:none;white-space:nowrap;
-  padding:5px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.26em;
-  color:hsl(var(--h,220) 90% 72%);border:1px solid hsl(var(--h,220) 90% 60% / .45);
-  background:rgba(8,10,14,.74);backdrop-filter:blur(6px);
-  opacity:0;transform:translate(-50%,-180%) scale(.88);
-  transition:opacity .2s ease,transform .2s ease}
+#tag{
+  position:fixed;left:0;top:0;z-index:150;pointer-events:none;white-space:nowrap;
+  padding:5px 12px;border-radius:4px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;
+  color:hsl(var(--h,220) 92% 76%);
+  border:1px solid hsl(var(--h,220) 90% 62% / .48);
+  background:rgba(7,9,14,.82);backdrop-filter:blur(8px);
+  opacity:0;transform:translate(-50%,-180%) scale(.9);
+  transition:opacity .18s ease,transform .18s ease;
+}
 #tag.show{opacity:1;transform:translate(-50%,-180%) scale(1)}
 
 /* ---------- 底部提示 ---------- */
-.hint{text-align:center;line-height:2.1}
-.hint-line{font-size:12px;color:var(--dim);letter-spacing:.14em}
-.hint-line.dim{font-family:var(--mono);font-size:10px;color:var(--dim2);letter-spacing:.22em}
-.kbd{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;margin:0 2px;
-  border:1px solid var(--hair);border-radius:4px;color:#aeb6bd;background:rgba(255,255,255,.03)}
-#cutNo{color:#9a8cff}
+.hint{text-align:center;line-height:2.05}
+.hint-line{font-size:12px;color:var(--dim);letter-spacing:.12em}
+.hint-line.dim{font-family:var(--mono);font-size:10px;color:var(--dim2);letter-spacing:.2em}
+.kbd{
+  display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;margin:0 2px;
+  border:1px solid var(--hair);border-radius:4px;color:#b8c0c8;background:rgba(255,255,255,.035);
+}
+#cutNo{color:#a896ff}
+
+/* ---------- 25 镜图鉴抽屉（Contact Sheet） ---------- */
+#sheetModal{
+  position:fixed;inset:0;z-index:280;
+  background:rgba(4,5,8,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  display:flex;flex-direction:column;
+  visibility:hidden;opacity:0;
+  transition:opacity .32s ease,visibility 0s .32s;
+}
+#sheetModal.open{visibility:visible;opacity:1;transition:opacity .32s ease}
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 32px 18px;border-bottom:1px solid var(--hair);flex:none;
+}
+.sheet-head h2{font-family:var(--serif);font-weight:400;font-size:20px;letter-spacing:.16em;color:#f0f3f7}
+.sheet-head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--dim2);margin-left:14px}
+.sheet-scroll{flex:1;overflow-y:auto;padding:28px 32px 48px;scrollbar-width:thin;scrollbar-color:#262c36 transparent}
+.sheet-grid{
+  max-width:1060px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:16px;
+}
+.sheet-tile{
+  position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;
+  border:1px solid var(--hair);
+  background:linear-gradient(140deg,hsl(var(--h) 42% 15%),hsl(calc(var(--h) + 38) 48% 8%));
+  transition:transform .28s cubic-bezier(.22,1,.36,1),border-color .24s,box-shadow .28s;
+}
+.sheet-tile:hover{
+  transform:translateY(-4px) scale(1.02);
+  border-color:hsl(var(--h), 85%, 64% / .7);
+  box-shadow:0 16px 34px -16px hsla(var(--h), 90%, 54%, .45);
+}
+.sheet-tile img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s ease}
+.sheet-tile img.ld{opacity:1}
+.sheet-tile .st-idx{
+  position:absolute;left:8px;bottom:8px;z-index:2;
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;
+  padding:3px 7px;border-radius:4px;
+  background:rgba(5,6,9,.78);color:hsl(var(--h), 90%, 76%);
+  border:1px solid hsla(var(--h), 85%, 60%, .35);
+}
+.sheet-tile .st-ph{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:22px;color:rgba(255,255,255,.24);
+  pointer-events:none;
+}
+.sheet-tile.loaded .st-ph{display:none}
 
 /* ---------- 灯箱 ---------- */
-#lightbox{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
-  visibility:hidden;opacity:0;transition:opacity .35s ease,visibility 0s .35s}
-#lightbox.open{visibility:visible;opacity:1;transition:opacity .35s ease}
-.lb-scrim{position:absolute;inset:0;background:rgba(3,4,7,.9);backdrop-filter:blur(10px)}
-.lb-figure{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;
-  transform:scale(.93);transition:transform .4s cubic-bezier(.2,.8,.25,1)}
+#lightbox{
+  position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;
+  visibility:hidden;opacity:0;transition:opacity .32s ease,visibility 0s .32s;
+}
+#lightbox.open{visibility:visible;opacity:1;transition:opacity .32s ease}
+.lb-scrim{position:absolute;inset:0;background:rgba(3,4,7,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lb-figure{
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px;
+  transform:scale(.94);transition:transform .38s cubic-bezier(.22,1,.36,1);
+}
 #lightbox.open .lb-figure{transform:scale(1)}
-.lb-imgbox{position:relative;height:min(62vh,620px);max-width:86vw;aspect-ratio:1;
-  clip-path:polygon(2.5% 2.5%,97.5% 2.5%,97.5% 97.5%,2.5% 97.5%);
-  filter:drop-shadow(0 0 24px hsl(var(--h,220) 90% 60% / .32));
-  transition:clip-path .45s ease,filter .3s ease}
-.lb-imgbox img{width:100%;height:100%;object-fit:cover;display:block}
-.lb-imgbox .lb-ph{display:none;position:absolute;inset:0;flex-direction:column;
+.lb-imgbox{
+  position:relative;height:min(62vh, 580px);max-width:86vw;aspect-ratio:1;
+  border-radius:6px;overflow:hidden;
+  border:1px solid hsla(var(--h,220), 86%, 68%, .38);
+  box-shadow:0 0 54px -10px hsla(var(--h,220), 90%, 58%, .34), 0 30px 90px rgba(0,0,0,.82);
+  background:#090b10;
+  transition:border-color .3s ease,box-shadow .3s ease;
+}
+.lb-imgbox img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s ease}
+.lb-imgbox .lb-ph{
+  display:none;position:absolute;inset:0;flex-direction:column;
   align-items:center;justify-content:center;gap:10px;
-  background:linear-gradient(135deg,hsl(var(--h,220) 50% 18%),hsl(calc(var(--h,220) + 42) 50% 8%))}
+  background:linear-gradient(135deg,hsl(var(--h,220) 50% 18%),hsl(calc(var(--h,220) + 42) 50% 8%));
+}
 .lb-imgbox .lb-ph span{font-family:var(--mono);font-size:44px;color:rgba(255,255,255,.3)}
-.lb-imgbox .lb-ph em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.4em;color:rgba(255,255,255,.16)}
-.lb-cap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
-.lb-style{font-family:var(--mono);font-size:13px;letter-spacing:.3em;color:hsl(var(--h,220) 90% 72%)}
+.lb-imgbox .lb-ph em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.4em;color:rgba(255,255,255,.18)}
+
+.lb-cap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.lb-style{font-family:var(--mono);font-size:13px;letter-spacing:.28em;color:hsl(var(--h,220) 92% 76%)}
 .lb-frac{font-family:var(--mono);font-size:11px;color:var(--dim2);letter-spacing:.2em}
-.lb-link{display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.1em;
-  padding:7px 16px;border-radius:999px;color:#cfc6ff;
-  border:1px solid hsl(258 100% 72% / .4);background:hsl(258 100% 72% / .08);
-  transition:border-color .25s,background .25s}
-.lb-link:hover{border-color:hsl(258 100% 72% / .8);background:hsl(258 100% 72% / .16)}
-.lb-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:2;
+.lb-link{
+  display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.1em;
+  padding:6px 15px;border-radius:999px;color:#d6ceff;
+  border:1px solid hsl(258 100% 72% / .42);background:hsl(258 100% 72% / .1);
+  transition:border-color .22s,background .22s;
+}
+.lb-link:hover{border-color:hsl(258 100% 72% / .85);background:hsl(258 100% 72% / .18)}
+
+/* 灯箱底部 25 格光谱速跳条 */
+.lb-strip{
+  display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;
+  background:rgba(12,15,22,.72);border:1px solid var(--hair);
+}
+.lb-strip button{
+  width:8px;height:8px;border-radius:999px;
+  background:hsl(var(--h), 80%, 58%);opacity:.34;
+  transition:width .24s ease,opacity .2s ease;
+}
+.lb-strip button:hover{opacity:.8}
+.lb-strip button.on{width:22px;opacity:1}
+
+.lb-arrow{
+  position:fixed;top:50%;transform:translateY(-50%);z-index:2;
   width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  color:#c6cdd3;border:1px solid var(--hair);background:var(--pill);backdrop-filter:blur(8px);
-  transition:transform .2s,border-color .2s,color .2s}
-.lb-arrow:hover{transform:translateY(-50%) scale(1.1);border-color:var(--hair2);color:#fff}
+  color:#cfd5dc;border:1px solid var(--hair);background:var(--pill);backdrop-filter:blur(10px);
+  transition:transform .2s,border-color .2s,color .2s;
+}
+.lb-arrow:hover{transform:translateY(-50%) scale(1.08);border-color:var(--hair2);color:#fff}
 .lb-arrow svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .lb-prev{left:3.5vw}.lb-next{right:3.5vw}
-.lb-close{position:fixed;top:22px;right:26px;z-index:2;width:42px;height:42px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;color:#c6cdd3;
-  border:1px solid var(--hair);background:var(--pill);backdrop-filter:blur(8px);
-  transition:transform .2s,border-color .2s,color .2s}
+.lb-close{
+  position:fixed;top:22px;right:26px;z-index:2;width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#cfd5dc;
+  border:1px solid var(--hair);background:var(--pill);backdrop-filter:blur(10px);
+  transition:transform .22s,border-color .22s,color .22s;
+}
 .lb-close:hover{transform:rotate(90deg);border-color:var(--hair2);color:#fff}
 .lb-close svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-@media (max-width:640px){.lb-arrow{display:none}}
 
 /* ---------- 加载层 ---------- */
-#loader{position:fixed;inset:0;z-index:400;background:#050607;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
-  transition:opacity .8s ease}
+#loader{
+  position:fixed;inset:0;z-index:400;background:#050608;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  transition:opacity .7s ease;
+}
 #loader.done{opacity:0;pointer-events:none}
-.ld-prism .ray{animation:rayPulse 2.2s ease-in-out infinite}
-.ld-prism .ray:nth-child(2){animation-delay:.15s}
-.ld-prism .ray:nth-child(3){animation-delay:.3s}
-.ld-prism .ray:nth-child(4){animation-delay:.45s}
-.ld-prism .ray:nth-child(5){animation-delay:.6s}
-@keyframes rayPulse{0%,100%{opacity:.35}50%{opacity:1}}
-.ld-bar{width:232px;height:2px;background:rgba(255,255,255,.08);overflow:hidden}
-.ld-bar i{display:block;height:100%;width:0;
-  background:linear-gradient(90deg,#ff4d6d,#ffb84d,#4dff88,#4dd2ff,#8a6bff);
-  transition:width .4s ease}
-.ld-text{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;color:var(--dim2)}
+.ld-prism .ray{animation:rayPulse 2s ease-in-out infinite}
+.ld-prism .ray:nth-child(2){animation-delay:.14s}
+.ld-prism .ray:nth-child(3){animation-delay:.28s}
+.ld-prism .ray:nth-child(4){animation-delay:.42s}
+.ld-prism .ray:nth-child(5){animation-delay:.56s}
+@keyframes rayPulse{0%,100%{opacity:.3}50%{opacity:1}}
+.ld-bar{width:220px;height:2px;background:rgba(255,255,255,.08);overflow:hidden;border-radius:2px}
+.ld-bar i{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#ff4d6d,#ffb84d,#4dff88,#4dd2ff,#967cff);
+  transition:width .35s ease;
+}
+.ld-text{font-family:var(--mono);font-size:10.5px;letter-spacing:.28em;color:var(--dim2)}
 
 /* ---------- 响应式 & 无障碍 ---------- */
-@media (max-width:600px){
-  #topbar{padding:0 18px}
-  .logo-en{display:none}
-  #stage{padding:88px 14px 36px;gap:24px}
-  .sub{font-size:12px}
-  .lb-imgbox{height:min(52vh,520px);max-width:88vw}
-  .hint-line{font-size:11px;letter-spacing:.08em}
+@media (max-width:860px){
+  #topbar{grid-template-columns:auto 1fr;padding:0 16px}
+  .mode-switch{
+    position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:210;
+    box-shadow:0 10px 34px rgba(0,0,0,.65);
+  }
+  .logo-en,.tb-label{display:none}
+  .tb-btn{width:36px;padding:0}
+  #stage{padding:82px 14px 86px;gap:20px}
+  #mosaicFrame{padding:12px}
+  .sheet-grid{grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px}
+  .sheet-head,.sheet-scroll{padding-left:18px;padding-right:18px}
+  .lb-arrow{display:none}
+  .lb-strip{max-width:90vw;overflow-x:auto}
+}
+@media (max-width:520px){
+  .sub{font-size:12px;letter-spacing:.08em}
+  .frame-meta{font-size:9px;letter-spacing:.12em;white-space:nowrap;gap:8px}
+  .sheet-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .lb-imgbox{height:min(52vh, 460px);max-width:90vw}
 }
 @media (prefers-reduced-motion:reduce){
-  .shard,#mosaic::after,.lb-figure,.lb-imgbox,#tag{transition:none!important}
+  .shard,#mosaic::after,.lb-figure,.lb-imgbox,#tag,.sheet-tile{transition:none!important}
   .ld-prism .ray{animation:none}
 }
 </style>
 </head>
 <body>
 
-<canvas id="dust"></canvas>
-<div id="vignette"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
 
 <header id="topbar">
   <div class="logo">
-    <svg viewBox="0 0 32 32" fill="none"><path d="M16 4 28 26 4 26Z" stroke="#8a6bff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21h14" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></svg>
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M16 4 28 26 4 26Z" stroke="#967cff" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M9 21h14" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>
+    </svg>
     <span class="logo-cn">千面画廊</span>
     <span class="logo-en">PRISM&nbsp;GALLERY</span>
   </div>
+
+  <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="光学切法">
+    <button type="button" class="mode-btn active" data-mode="voronoi" role="tab" aria-selected="true">棱镜</button>
+    <button type="button" class="mode-btn" data-mode="jagged" role="tab" aria-selected="false">撕裂</button>
+    <button type="button" class="mode-btn" data-mode="slats" role="tab" aria-selected="false">光谱</button>
+  </div>
+
   <div class="tb-actions">
-    <button class="tb-btn" id="autoBtn" aria-label="自动放映" aria-pressed="false" title="自动放映">
+    <button type="button" class="tb-btn" id="sheetBtn" aria-label="25 镜图鉴" title="25 镜图鉴 (G)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="tb-label">图鉴</span>
+    </button>
+    <button type="button" class="tb-btn icon-only" id="autoBtn" aria-label="自动放映" aria-pressed="false" title="自动放映 (A)">
       <svg viewBox="0 0 24 24" id="autoIcon"><path d="M8 5v14l11-7z"/></svg>
     </button>
-    <button class="tb-btn" id="shuffleBtn" aria-label="重新拼合" title="重新拼合">
+    <button type="button" class="tb-btn icon-only" id="shuffleBtn" aria-label="重新拼合" title="重新拼合 (Space)">
       <svg viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
     </button>
     <span class="tb-div"></span>
-    <a class="tb-link" href="/toys/">小玩意</a>
+    <a class="tb-link" href="/toys/">← 小玩意</a>
   </div>
 </header>
 
@@ -229,63 +458,93 @@ a{color:inherit;text-decoration:none}
   <header class="head">
     <p class="kicker">ONE FACE · TWENTY-FIVE MIRRORS</p>
     <h1 class="title">千面<span class="sep">·</span>画廊</h1>
-    <p class="sub">二十五面镜子，照同一张脸 —— 每一次拼合，都是全新的切法</p>
+    <p class="sub">二十五面镜子，照同一张脸 —— 棱镜分光，每一次重组都是全新的切法</p>
   </header>
 
-  <div id="mosaicWrap">
-    <div class="halo"></div>
-    <div id="mosaic"></div>
-  </div>
+  <section id="mosaicFrame" aria-label="棱镜拼合画框">
+    <span class="reticle tl"></span><span class="reticle tr"></span>
+    <span class="reticle bl"></span><span class="reticle br"></span>
+
+    <div class="frame-meta">
+      <span>OPTICAL CUT · <strong class="hl" id="modeLabel">VORONOI PRISM</strong></span>
+      <span>MIRRORS <strong class="hl" id="loadedLabel">00 / 25</strong></span>
+    </div>
+
+    <div id="mosaicWrap">
+      <div class="halo"></div>
+      <div id="mosaic"></div>
+    </div>
+
+    <div class="spec-bar" id="specBar" aria-label="风格光谱索引"></div>
+  </section>
 
   <footer class="hint">
-    <p class="hint-line">点击碎片查看完整风格 · <span class="kbd">←</span><span class="kbd">→</span> 切换 · <span class="kbd">ESC</span> 返回</p>
-    <p class="hint-line dim">RECOMBINATION <span id="cutNo">#000</span> · 每次返回都会重新随机切割</p>
+    <p class="hint-line" id="hintMain">点击任意碎片窥见完整风格 · <span class="kbd">Space</span> 重组 · <span class="kbd">G</span> 25 镜图鉴 · <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> 换切法</p>
+    <p class="hint-line dim">RECOMBINATION <span id="cutNo">#000</span> · 每次从灯箱返回都会重新随机切割</p>
   </footer>
 </main>
 
 <div id="tag">STYLE 01</div>
 
-<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+<!-- 25 镜图鉴 -->
+<div id="sheetModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="25 镜完整图鉴">
+  <div class="sheet-head">
+    <div>
+      <h2>二十五镜图鉴<span>CONTACT SHEET · 01—25</span></h2>
+    </div>
+    <button type="button" class="tb-btn icon-only" id="sheetClose" aria-label="关闭图鉴">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+  </div>
+  <div class="sheet-scroll">
+    <div class="sheet-grid" id="sheetGrid"></div>
+  </div>
+</div>
+
+<!-- 灯箱 -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="风格原画灯箱">
   <div class="lb-scrim"></div>
   <figure class="lb-figure">
     <div class="lb-imgbox" id="lbImgbox">
       <img id="lbImg" alt="">
-      <div class="lb-ph" id="lbPh"><span>07</span><em>STYLE LOST</em></div>
+      <div class="lb-ph" id="lbPh"><span>01</span><em>STYLE LOST</em></div>
     </div>
     <figcaption class="lb-cap">
       <span class="lb-style" id="lbStyle">STYLE 01</span>
       <span class="lb-frac" id="lbFrac">01 / 25</span>
       <a class="lb-link" id="lbLink" target="_blank" rel="noopener" style="display:none">阅读相关文章 →</a>
     </figcaption>
+    <div class="lb-strip" id="lbStrip" aria-label="快速跳转风格"></div>
   </figure>
-  <button class="lb-arrow lb-prev" id="lbPrev" aria-label="上一个风格">
+  <button type="button" class="lb-arrow lb-prev" id="lbPrev" aria-label="上一个风格">
     <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
   </button>
-  <button class="lb-arrow lb-next" id="lbNext" aria-label="下一个风格">
+  <button type="button" class="lb-arrow lb-next" id="lbNext" aria-label="下一个风格">
     <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
   </button>
-  <button class="lb-close" id="lbClose" aria-label="关闭">
+  <button type="button" class="lb-close" id="lbClose" aria-label="关闭">
     <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
   </button>
 </div>
 
+<!-- 加载层 -->
 <div id="loader">
-  <svg class="ld-prism" width="130" height="86" viewBox="0 0 130 86" fill="none">
+  <svg class="ld-prism" width="130" height="86" viewBox="0 0 130 86" fill="none" aria-hidden="true">
     <line x1="4" y1="43" x2="46" y2="43" stroke="rgba(255,255,255,.7)" stroke-width="1.4"/>
     <path d="M64 13 104 73H24Z" stroke="rgba(255,255,255,.85)" stroke-width="1.5" stroke-linejoin="round"/>
     <line class="ray" x1="102" y1="48" x2="126" y2="40" stroke="#ff4d6d" stroke-width="1.4"/>
     <line class="ray" x1="103" y1="56" x2="127" y2="54" stroke="#ffb84d" stroke-width="1.4"/>
     <line class="ray" x1="103" y1="63" x2="126" y2="68" stroke="#4dff88" stroke-width="1.4"/>
     <line class="ray" x1="101" y1="70" x2="123" y2="82" stroke="#4dd2ff" stroke-width="1.4"/>
-    <line class="ray" x1="99" y1="76" x2="118" y2="94" stroke="#8a6bff" stroke-width="1.4"/>
+    <line class="ray" x1="99" y1="76" x2="118" y2="94" stroke="#967cff" stroke-width="1.4"/>
   </svg>
   <div class="ld-bar"><i id="ldFill"></i></div>
-  <p class="ld-text" id="ldText">正在收集风格碎片 0 / 25</p>
+  <p class="ld-text" id="ldText">正在折射风格光谱 0 / 25</p>
 </div>
 
 <div id="cursor"><span class="c-dot"></span><span class="c-ring"></span></div>
 
-<noscript><p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8b949c">千面画廊需要启用 JavaScript</p></noscript>
+<noscript><p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8c95a0">千面画廊需要启用 JavaScript</p></noscript>
 
 <script>
 (function(){
@@ -293,30 +552,42 @@ a{color:inherit;text-decoration:none}
 
 /* ================= 基础配置 ================= */
 var TOTAL = 25;
+var POLY_VERTS = 24; /* 统一顶点数，确保三种切法之间 clip-path 丝滑形变 */
 var FILE  = function(i){ return '2' + i + '.png'; };
 var CDN = function(n){ return 'https://cdn.jsdelivr.net/gh/tripodxu/blog-picture-source@main/' + n; };
 var RAW = function(n){ return 'https://raw.githubusercontent.com/tripodxu/blog-picture-source/main/' + n; };
-/* 部分风格对应博客文章（abbrlink 永久链接） */
 var BLOG = { 2: '/posts/d30a74bb.html' };
-var HUE = function(i){ return Math.round(i / (TOTAL - 1) * 300); };  /* 红→紫光谱 */
+var HUE = function(i){ return Math.round(i / (TOTAL - 1) * 300); };
 var pad = function(n){ return String(n).padStart(2, '0'); };
+var clamp = function(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); };
+var fmt = function(v){ return clamp(v, 0, 100).toFixed(2); };
 
 var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var finePointer  = matchMedia('(pointer: fine)').matches;
 
 var $ = function(id){ return document.getElementById(id); };
+var root = document.documentElement;
 var mosaic = $('mosaic'), loader = $('loader'), ldFill = $('ldFill'), ldText = $('ldText'),
     cutNo = $('cutNo'), tag = $('tag'), lightbox = $('lightbox'),
     lbImgbox = $('lbImgbox'), lbImg = $('lbImg'), lbPh = $('lbPh'),
-    lbStyle = $('lbStyle'), lbFrac = $('lbFrac'), lbLink = $('lbLink');
+    lbStyle = $('lbStyle'), lbFrac = $('lbFrac'), lbLink = $('lbLink'),
+    lbStrip = $('lbStrip'), specBar = $('specBar'),
+    sheetModal = $('sheetModal'), sheetGrid = $('sheetGrid'),
+    modeLabel = $('modeLabel'), loadedLabel = $('loadedLabel');
 
-var shards = [], imgs = [], failed = [];
-var doneCount = 0, started = false, busy = false, cutCount = 0;
-var lbOpen = false, lbIndex = 0;
+if (!finePointer) {
+  $('hintMain').textContent = '轻触任意碎片查看完整风格 · 底部切换光学切法 · 右上角打开 25 镜图鉴';
+}
+
+var shards = [], imgs = [], failed = [], specTicks = [], lbTicks = [], sheetTiles = [];
+var doneCount = 0, loadedOk = 0, started = false, busy = false, cutCount = 0;
+var lbOpen = false, sheetOpen = false, lbIndex = 0;
+var currentMode = 'voronoi';
+var MODE_NAMES = { voronoi: 'VORONOI PRISM', jagged: 'TORN COLLAGE', slats: 'SPECTRAL SLATS' };
 
 /* ================= 尘埃粒子背景 ================= */
 (function(){
-  var cv = $('dust'), ctx = cv.getContext('2d'), P = [], N = 85, W, H;
+  var cv = $('dust'), ctx = cv.getContext('2d'), P = [], N = 78, W, H;
   function resize(){
     var dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
@@ -328,10 +599,10 @@ var lbOpen = false, lbIndex = 0;
     P = [];
     for (var i = 0; i < N; i++) P.push({
       x: Math.random() * W, y: Math.random() * H,
-      r: .4 + Math.random() * 1.3,
-      vx: (Math.random() - .5) * .12, vy: (Math.random() - .5) * .1,
-      h: Math.random() * 360, ph: Math.random() * Math.PI * 2,
-      sp: .3 + Math.random() * .7
+      r: .4 + Math.random() * 1.25,
+      vx: (Math.random() - .5) * .11, vy: (Math.random() - .5) * .09,
+      h: Math.random() * 320, ph: Math.random() * Math.PI * 2,
+      sp: .3 + Math.random() * .65
     });
   }
   function draw(t){
@@ -341,10 +612,10 @@ var lbOpen = false, lbIndex = 0;
       p.x += p.vx; p.y += p.vy;
       if (p.x < -4) p.x = W + 4; if (p.x > W + 4) p.x = -4;
       if (p.y < -4) p.y = H + 4; if (p.y > H + 4) p.y = -4;
-      var a = (Math.sin(t * .001 * p.sp + p.ph) * .5 + .5) * .34 + .05;
+      var a = (Math.sin(t * .001 * p.sp + p.ph) * .5 + .5) * .32 + .04;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'hsla(' + p.h + ',70%,72%,' + a + ')';
+      ctx.fillStyle = 'hsla(' + p.h + ',72%,74%,' + a + ')';
       ctx.fill();
     }
   }
@@ -363,76 +634,182 @@ var lbOpen = false, lbIndex = 0;
   var cur = $('cursor'), x = -100, y = -100, rx = -100, ry = -100;
   addEventListener('mousemove', function(e){ x = e.clientX; y = e.clientY; });
   document.addEventListener('mouseover', function(e){
-    cur.classList.toggle('hover', !!e.target.closest('a,button,.shard'));
+    cur.classList.toggle('hover', !!e.target.closest('a,button,.shard,.sheet-tile,.spec-bar i'));
   });
   (function loop(){
-    rx += (x - rx) * .18; ry += (y - ry) * .18;
+    rx += (x - rx) * .2; ry += (y - ry) * .2;
     cur.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
     requestAnimationFrame(loop);
   })();
 })();
 
-/* ================= 固定点数锯齿区域生成 =================
-   每条边固定 SEGS 段 → 每个多边形恒定 4*SEGS+1 个顶点，
-   clip-path 得以在两次分割之间平滑 morph */
-var SEGS = 6;
-var clamp = function(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); };
-var fmt = function(v){ return clamp(v, 0, 100).toFixed(2); };
-
-function jaggedEdge(sx, sy, ex, ey){
-  var pts = [], dx = ex - sx, dy = ey - sy,
-      len = Math.sqrt(dx * dx + dy * dy) || 1,
-      px = -dy / len, py = dx / len;
-  for (var i = 0; i <= SEGS; i++){
-    var t = i / SEGS, x = sx + dx * t, y = sy + dy * t;
-    if (i > 0 && i < SEGS){
-      var off = (Math.random() - .5) * Math.min(len * .05, 1.35);
-      x += px * off; y += py * off;
-    }
-    pts.push([x, y]);
+/* ================= 多边形重采样到固定 POLY_VERTS 顶点 ================= */
+function resamplePolygon(poly, targetCount){
+  if (!poly || poly.length < 3) poly = [[0,0],[100,0],[100,100],[0,100]];
+  var n = poly.length, lens = [], total = 0, i;
+  for (i = 0; i < n; i++){
+    var a = poly[i], b = poly[(i + 1) % n];
+    var d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    lens.push(d); total += d;
   }
-  return pts;
+  if (total < 1e-4) total = 1;
+  var out = [], step = total / targetCount;
+  var segIdx = 0, segStart = 0;
+  for (var k = 0; k < targetCount; k++){
+    var dist = k * step;
+    while (segIdx < n - 1 && segStart + lens[segIdx] < dist){
+      segStart += lens[segIdx]; segIdx++;
+    }
+    var segLen = lens[segIdx] || 1;
+    var t = clamp((dist - segStart) / segLen, 0, 1);
+    var p0 = poly[segIdx], p1 = poly[(segIdx + 1) % n];
+    out.push([p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t]);
+  }
+  return out;
+}
+
+function polyToCSS(poly){
+  var pts = resamplePolygon(poly, POLY_VERTS);
+  return 'polygon(' + pts.map(function(p){ return fmt(p[0]) + '% ' + fmt(p[1]) + '%'; }).join(', ') + ')';
+}
+
+/* ================= 切法 1：真 Voronoi 棱镜晶面 ================= */
+function clipHalfPlane(poly, ax, ay, bx, by){
+  /* 保留满足 (p - mid) · (a - b) >= 0 即更靠近点 A 的半平面 */
+  var mx = (ax + bx) * .5, my = (ay + by) * .5;
+  var nx = ax - bx, ny = ay - by;
+  var out = [], n = poly.length;
+  for (var i = 0; i < n; i++){
+    var p1 = poly[i], p2 = poly[(i + 1) % n];
+    var d1 = (p1[0] - mx) * nx + (p1[1] - my) * ny;
+    var d2 = (p2[0] - mx) * nx + (p2[1] - my) * ny;
+    if (d1 >= 0) out.push(p1);
+    if ((d1 >= 0) !== (d2 >= 0)){
+      var t = d1 / (d1 - d2);
+      out.push([p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t]);
+    }
+  }
+  return out;
+}
+
+function generateVoronoi(){
+  /* 在 5x5 分层抖动网格上取 25 个光学晶核，再做一次轻度 Lloyd 松弛保证每个晶面美观均衡 */
+  var seeds = [], r, c, i, j;
+  for (r = 0; r < 5; r++){
+    for (c = 0; c < 5; c++){
+      seeds.push([
+        clamp((c + .18 + Math.random() * .64) * 20, 4, 96),
+        clamp((r + .18 + Math.random() * .64) * 20, 4, 96)
+      ]);
+    }
+  }
+  function buildCells(pts){
+    return pts.map(function(s, idx){
+      var poly = [[0,0],[100,0],[100,100],[0,100]];
+      for (var k = 0; k < pts.length; k++){
+        if (k === idx) continue;
+        poly = clipHalfPlane(poly, s[0], s[1], pts[k][0], pts[k][1]);
+        if (poly.length < 3) break;
+      }
+      return poly;
+    });
+  }
+  var cells = buildCells(seeds);
+  /* 一次轻度质心松弛，让晶面既凌厉又不至于出现极细裂缝 */
+  seeds = cells.map(function(poly, idx){
+    if (poly.length < 3) return seeds[idx];
+    var cx = 0, cy = 0;
+    for (var k = 0; k < poly.length; k++){ cx += poly[k][0]; cy += poly[k][1]; }
+    return [seeds[idx][0] * .35 + (cx / poly.length) * .65, seeds[idx][1] * .35 + (cy / poly.length) * .65];
+  });
+  cells = buildCells(seeds);
+  /* 每个晶面微缩 0.35% 形成精致的暗缝晶线 */
+  var regions = cells.map(function(poly){
+    var cx = 0, cy = 0;
+    for (var k = 0; k < poly.length; k++){ cx += poly[k][0]; cy += poly[k][1]; }
+    cx /= (poly.length || 1); cy /= (poly.length || 1);
+    var inset = poly.map(function(p){
+      return [cx + (p[0] - cx) * .988, cy + (p[1] - cy) * .988];
+    });
+    return polyToCSS(inset);
+  });
+  return shuffleArr(regions);
+}
+
+/* ================= 切法 2：锯齿撕纸拼贴 ================= */
+function generateJagged(){
+  var rows = 5, cols = 5, vl = [], hl = [], i, r, c;
+  for (i = 0; i <= cols; i++) vl.push((i === 0 || i === cols) ? i * 20 : i * 20 + (Math.random() - .5) * 5.2);
+  for (i = 0; i <= rows; i++) hl.push((i === 0 || i === rows) ? i * 20 : i * 20 + (Math.random() - .5) * 5.2);
+  var regions = [];
+  for (r = 0; r < rows; r++){
+    for (c = 0; c < cols; c++){
+      var L = vl[c], R = vl[c + 1], T = hl[r], B = hl[r + 1];
+      var corners = [[L,T],[R,T],[R,B],[L,B]];
+      var poly = [];
+      for (var e = 0; e < 4; e++){
+        var s = corners[e], t = corners[(e + 1) % 4];
+        var dx = t[0] - s[0], dy = t[1] - s[1], len = Math.hypot(dx, dy) || 1;
+        var px = -dy / len, py = dx / len, segs = 6;
+        for (var k = 0; k < segs; k++){
+          var f = k / segs, x = s[0] + dx * f, y = s[1] + dy * f;
+          if (k > 0){
+            var off = (Math.random() - .5) * 1.3;
+            x += px * off; y += py * off;
+          }
+          poly.push([x, y]);
+        }
+      }
+      regions.push(polyToCSS(poly));
+    }
+  }
+  return shuffleArr(regions);
+}
+
+/* ================= 切法 3：对角光谱棱镜切片 ================= */
+function generateSlats(){
+  var angle = (Math.random() > .5 ? 1 : -1) * (18 + Math.random() * 24) * Math.PI / 180;
+  var nx = Math.cos(angle), ny = Math.sin(angle);
+  var box = [[0,0],[100,0],[100,100],[0,100]];
+  var proj = box.map(function(p){ return p[0] * nx + p[1] * ny; });
+  var minP = Math.min.apply(null, proj), maxP = Math.max.apply(null, proj);
+  var span = maxP - minP;
+  function clipLine(poly, cVal, keepGreater){
+    var out = [], n = poly.length;
+    for (var i = 0; i < n; i++){
+      var p1 = poly[i], p2 = poly[(i + 1) % n];
+      var d1 = (p1[0] * nx + p1[1] * ny - cVal) * (keepGreater ? 1 : -1);
+      var d2 = (p2[0] * nx + p2[1] * ny - cVal) * (keepGreater ? 1 : -1);
+      if (d1 >= 0) out.push(p1);
+      if ((d1 >= 0) !== (d2 >= 0)){
+        var t = d1 / (d1 - d2);
+        out.push([p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t]);
+      }
+    }
+    return out;
+  }
+  var regions = [];
+  for (var i = 0; i < TOTAL; i++){
+    var c0 = minP + (i / TOTAL) * span + span * .0014;
+    var c1 = minP + ((i + 1) / TOTAL) * span - span * .0014;
+    var poly = clipLine(clipLine(box, c0, true), c1, false);
+    regions.push(polyToCSS(poly));
+  }
+  return shuffleArr(regions);
+}
+
+function shuffleArr(arr){
+  for (var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
 }
 
 function generateRegions(){
-  var rows = Math.ceil(Math.sqrt(TOTAL)), cols = Math.ceil(TOTAL / rows);
-  while (rows * cols - TOTAL > rows && rows > 1){ rows--; cols = Math.ceil(TOTAL / rows); }
-
-  var vl = [], hl = [], i, r, c;
-  for (i = 0; i <= cols; i++)
-    vl.push((i === 0 || i === cols) ? i / cols * 100 : i / cols * 100 + (Math.random() - .5) * 5);
-  for (i = 0; i <= rows; i++)
-    hl.push((i === 0 || i === rows) ? i / rows * 100 : i / rows * 100 + (Math.random() - .5) * 5);
-
-  var regions = [];
-  for (r = 0; r < rows && regions.length < TOTAL; r++){
-    for (c = 0; c < cols && regions.length < TOTAL; c++){
-      var L = vl[c], R = vl[c + 1], T = hl[r], B = hl[r + 1];
-      var j = function(){ return (Math.random() - .5) * 1.6; };
-      var corners = [
-        [clamp(L + j(), L - 1, L + 1), clamp(T + j(), T - 1, T + 1)],
-        [clamp(R + j(), R - 1, R + 1), clamp(T + j(), T - 1, T + 1)],
-        [clamp(R + j(), R - 1, R + 1), clamp(B + j(), B - 1, B + 1)],
-        [clamp(L + j(), L - 1, L + 1), clamp(B + j(), B - 1, B + 1)]
-      ];
-      var pts = [];
-      for (var e = 0; e < 4; e++){
-        var s = corners[e], t = corners[(e + 1) % 4];
-        var ep = jaggedEdge(s[0], s[1], t[0], t[1]);
-        for (var k = 0; k < ep.length; k++){
-          if (e > 0 && k === 0) continue; /* 起点与上一边终点重合 */
-          pts.push(fmt(ep[k][0]) + '% ' + fmt(ep[k][1]) + '%');
-        }
-      }
-      regions.push('polygon(' + pts.join(', ') + ')');
-    }
-  }
-  /* 打乱 碎片↔区域 的对应关系 */
-  for (i = regions.length - 1; i > 0; i--){
-    var jx = Math.floor(Math.random() * (i + 1));
-    var tmp = regions[i]; regions[i] = regions[jx]; regions[jx] = tmp;
-  }
-  return regions;
+  if (currentMode === 'jagged') return generateJagged();
+  if (currentMode === 'slats') return generateSlats();
+  return generateVoronoi();
 }
 
 function applySplit(instant){
@@ -440,27 +817,34 @@ function applySplit(instant){
   if (instant) for (i = 0; i < shards.length; i++) shards[i].classList.add('nm');
   for (i = 0; i < shards.length; i++) shards[i].style.clipPath = regions[i];
   if (instant){
-    void mosaic.offsetHeight; /* 强制 reflow，让首次切割瞬时生效 */
+    void mosaic.offsetHeight;
     for (i = 0; i < shards.length; i++) shards[i].classList.remove('nm');
   }
   cutCount++;
   cutNo.textContent = '#' + String(cutCount).padStart(3, '0');
+  modeLabel.textContent = MODE_NAMES[currentMode];
 }
 
-/* ================= 碎片构建与图片加载（双 CDN 回退） ================= */
-function settle(){
+/* ================= 碎片、图鉴与光谱条构建 ================= */
+function settle(isOk){
   doneCount++;
+  if (isOk) loadedOk++;
+  loadedLabel.textContent = pad(loadedOk) + ' / ' + TOTAL;
   var pct = Math.round(doneCount / TOTAL * 100);
   ldFill.style.width = pct + '%';
-  ldText.textContent = '正在收集风格碎片 ' + doneCount + ' / ' + TOTAL;
-  if (doneCount >= TOTAL && !started) start();
+  ldText.textContent = '正在折射风格光谱 ' + doneCount + ' / ' + TOTAL;
+  /* 渐进开场：前 8 张就绪即揭幕，其余平滑淡入 */
+  if ((doneCount >= 8 || doneCount >= TOTAL) && !started) start();
 }
 
 for (var si = 0; si < TOTAL; si++){
   (function(i){
+    var h = HUE(i);
+
+    /* 1. 主拼图碎片 */
     var shard = document.createElement('div');
     shard.className = 'shard';
-    shard.style.setProperty('--h', HUE(i));
+    shard.style.setProperty('--h', h);
     var img = document.createElement('img');
     img.alt = '风格 ' + (i + 1);
     img.decoding = 'async';
@@ -471,11 +855,69 @@ for (var si = 0; si < TOTAL; si++){
     mosaic.appendChild(shard);
     shards.push(shard); imgs.push(img); failed.push(false);
 
+    /* 2. 底部光谱刻度 */
+    var tick = document.createElement('i');
+    tick.style.setProperty('--h', h);
+    tick.title = 'STYLE ' + pad(i + 1);
+    tick.addEventListener('mouseenter', function(){
+      if (!started) return;
+      root.style.setProperty('--active-h', h);
+      mosaic.classList.add('hovering');
+      shard.style.zIndex = '60';
+      shard.style.transform = 'scale(1.045)';
+      tick.classList.add('hot');
+    });
+    tick.addEventListener('mouseleave', function(){
+      mosaic.classList.remove('hovering');
+      shard.style.zIndex = '';
+      shard.style.transform = '';
+      tick.classList.remove('hot');
+    });
+    tick.addEventListener('click', function(){ openLb(i); });
+    specBar.appendChild(tick);
+    specTicks.push(tick);
+
+    /* 3. 灯箱速跳胶囊 */
+    var lbt = document.createElement('button');
+    lbt.type = 'button';
+    lbt.style.setProperty('--h', h);
+    lbt.setAttribute('aria-label', 'STYLE ' + pad(i + 1));
+    lbt.addEventListener('click', function(){ lbIndex = i; renderLb(); });
+    lbStrip.appendChild(lbt);
+    lbTicks.push(lbt);
+
+    /* 4. 25 镜图鉴卡片 */
+    var tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'sheet-tile';
+    tile.style.setProperty('--h', h);
+    var tImg = document.createElement('img');
+    tImg.alt = 'STYLE ' + pad(i + 1);
+    tImg.loading = 'lazy';
+    tImg.decoding = 'async';
+    tile.innerHTML = '<span class="st-ph">' + pad(i + 1) + '</span><span class="st-idx">' + pad(i + 1) + '</span>';
+    tile.insertBefore(tImg, tile.firstChild);
+    tile.addEventListener('click', function(){ closeSheet(); openLb(i); });
+    sheetGrid.appendChild(tile);
+    sheetTiles.push({ tile: tile, img: tImg });
+
+    /* 双源加载与回退 */
     var tried = false;
-    img.addEventListener('load', function(){ img.classList.add('ld'); settle(); });
+    tImg.addEventListener('load', function(){ tImg.classList.add('ld'); tile.classList.add('loaded'); });
+    img.addEventListener('load', function(){
+      img.classList.add('ld');
+      tImg.src = img.src;
+      settle(true);
+    });
     img.addEventListener('error', function(){
-      if (!tried){ tried = true; img.src = RAW(FILE(i)); }        /* 回退 raw 源 */
-      else { failed[i] = true; shard.classList.add('dead'); img.remove(); settle(); }
+      if (!tried){ tried = true; img.src = RAW(FILE(i)); }
+      else {
+        failed[i] = true;
+        shard.classList.add('dead');
+        tile.classList.add('dead');
+        img.remove();
+        settle(false);
+      }
     });
     img.src = CDN(FILE(i));
 
@@ -483,15 +925,18 @@ for (var si = 0; si < TOTAL; si++){
 
     if (finePointer){
       shard.addEventListener('mouseenter', function(e){
+        root.style.setProperty('--active-h', h);
         mosaic.classList.add('hovering');
+        tick.classList.add('hot');
         tag.textContent = 'STYLE ' + pad(i + 1);
-        tag.style.setProperty('--h', HUE(i));
+        tag.style.setProperty('--h', h);
         tag.classList.add('show');
         moveTag(e);
       });
       shard.addEventListener('mousemove', moveTag);
       shard.addEventListener('mouseleave', function(){
         mosaic.classList.remove('hovering');
+        tick.classList.remove('hot');
         tag.classList.remove('show');
       });
     }
@@ -503,37 +948,35 @@ function moveTag(e){
   tag.style.top = e.clientY + 'px';
 }
 
-/* 8 秒兜底：无论加载完成与否，拼图开张 */
-setTimeout(function(){ if (!started) start(); }, 8000);
+/* 1.8 秒兜底开场，杜绝漫长黑屏 */
+setTimeout(function(){ if (!started) start(); }, 1800);
 
-/* ================= 开场：碎片飞入拼合 ================= */
+/* ================= 开场：晶面汇聚 ================= */
 function start(){
   if (started) return;
   started = true;
   applySplit(true);
   loader.classList.add('done');
-  setTimeout(function(){ loader.remove(); }, 900);
+  setTimeout(function(){ loader.remove(); }, 750);
 
   shards.forEach(function(s, i){
-    s.style.transitionDelay = (reduceMotion ? 0 : i * 26) + 'ms';
+    s.style.transitionDelay = (reduceMotion ? 0 : i * 22) + 'ms';
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ s.classList.add('on'); }); });
     if (reduceMotion) return;
     var vis = failed[i] ? s.querySelector('.ph') : s.querySelector('img');
     if (!vis) return;
-    var a = Math.random() * Math.PI * 2, d = 140 + Math.random() * 170;
+    var a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 150;
     vis.animate([
-      { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) rotate(' + (Math.random() - .5) * 50 + 'deg) scale(1.18)', opacity: 0 },
+      { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) rotate(' + (Math.random() - .5) * 42 + 'deg) scale(1.16)', opacity: 0 },
       { transform: 'none', opacity: 1 }
-    ], { duration: 720 + Math.random() * 280, delay: 130 + i * 26,
-         easing: 'cubic-bezier(.18,.7,.22,1)', fill: 'backwards' });
+    ], { duration: 680 + Math.random() * 240, delay: 90 + i * 22, easing: 'cubic-bezier(.18,.7,.22,1)', fill: 'backwards' });
   });
-  /* 入场结束后清掉逐片延迟，避免影响 hover 过渡 */
   setTimeout(function(){
     shards.forEach(function(s){ s.style.transitionDelay = '0ms'; });
-  }, reduceMotion ? 60 : 2000);
+  }, reduceMotion ? 60 : 1800);
 }
 
-/* ================= 重新拼合：炸开 → 换切法 → 重组 ================= */
+/* ================= 重新拼合 ================= */
 function reshuffle(){
   if (busy || !started) return;
   busy = true;
@@ -542,29 +985,46 @@ function reshuffle(){
   shards.forEach(function(s, i){
     var vis = failed[i] ? s.querySelector('.ph') : s.querySelector('img');
     if (!vis) return;
-    var a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 115;
-    var scatter = 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) rotate(' + (Math.random() - .5) * 24 + 'deg)';
+    var a = Math.random() * Math.PI * 2, d = 48 + Math.random() * 96;
+    var scatter = 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) rotate(' + (Math.random() - .5) * 20 + 'deg)';
     var anim = vis.animate([
       { transform: 'none' },
-      { transform: scatter, offset: .42 },
+      { transform: scatter, offset: .4 },
       { transform: 'none' }
-    ], { duration: 950, delay: i * 6, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' });
+    ], { duration: 860, delay: i * 5, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' });
     anim.addEventListener('finish', function(){ anim.cancel(); }, { once: true });
   });
 
-  setTimeout(function(){ applySplit(false); }, 400);   /* 散开至顶点时换新切法 */
-  setTimeout(function(){ busy = false; }, 950 + TOTAL * 6 + 80);
+  setTimeout(function(){ applySplit(false); }, 340);
+  setTimeout(function(){ busy = false; }, 860 + TOTAL * 5 + 80);
 }
 
+function setCutMode(mode){
+  if (currentMode === mode) { reshuffle(); return; }
+  currentMode = mode;
+  var btns = $('modeSwitch').querySelectorAll('.mode-btn');
+  btns.forEach(function(b){
+    var on = b.getAttribute('data-mode') === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  if (started) applySplit(false);
+}
+
+$('modeSwitch').addEventListener('click', function(e){
+  var b = e.target.closest('.mode-btn');
+  if (b) setCutMode(b.getAttribute('data-mode'));
+});
 $('shuffleBtn').addEventListener('click', reshuffle);
 
 /* ================= 3D 视差倾斜 ================= */
 if (finePointer && !reduceMotion){
   var tx = 0, ty = 0, rx = 0, ry = 0;
   addEventListener('mousemove', function(e){
+    if (lbOpen || sheetOpen) { tx = 0; ty = 0; return; }
     var nx = e.clientX / innerWidth * 2 - 1,
         ny = e.clientY / innerHeight * 2 - 1;
-    ty = nx * 4.5; tx = ny * -3.5;
+    ty = nx * 4.2; tx = ny * -3.2;
   });
   (function tiltLoop(){
     rx += (tx - rx) * .07; ry += (ty - ry) * .07;
@@ -573,35 +1033,30 @@ if (finePointer && !reduceMotion){
   })();
 }
 
-/* ================= 灯箱 ================= */
-function tornEdge(){
-  /* 灯箱图片的撕纸边缘（每次打开随机） */
-  var pts = [], e,
-      cs = [[3,3],[97,3],[97,97],[3,97]];
-  for (e = 0; e < 4; e++){
-    var s = cs[e], t = cs[(e + 1) % 4],
-        seg = 4, dx = t[0]-s[0], dy = t[1]-s[1],
-        len = Math.sqrt(dx*dx + dy*dy) || 1,
-        px = -dy/len, py = dx/len;
-    for (var k = 0; k <= seg; k++){
-      if (e > 0 && k === 0) continue;
-      var tt = k / seg, x = s[0] + dx*tt, y = s[1] + dy*tt;
-      if (k > 0 && k < seg){
-        var off = (Math.random() - .5) * Math.min(len * .05, 1.6);
-        x += px * off; y += py * off;
-      }
-      pts.push(fmt(x) + '% ' + fmt(y) + '%');
-    }
-  }
-  return 'polygon(' + pts.join(', ') + ')';
+/* ================= 25 镜图鉴 ================= */
+function openSheet(){
+  sheetOpen = true;
+  sheetModal.classList.add('open');
+  sheetModal.setAttribute('aria-hidden', 'false');
 }
+function closeSheet(){
+  sheetOpen = false;
+  sheetModal.classList.remove('open');
+  sheetModal.setAttribute('aria-hidden', 'true');
+}
+$('sheetBtn').addEventListener('click', function(){ sheetOpen ? closeSheet() : openSheet(); });
+$('sheetClose').addEventListener('click', closeSheet);
 
+/* ================= 灯箱 ================= */
 function renderLb(){
   var i = lbIndex, h = HUE(i);
+  root.style.setProperty('--active-h', h);
   lbImgbox.style.setProperty('--h', h);
   lbStyle.textContent = 'STYLE ' + pad(i + 1);
   lbStyle.style.setProperty('--h', h);
   lbFrac.textContent = pad(i + 1) + ' / ' + TOTAL;
+  lbTicks.forEach(function(b, idx){ b.classList.toggle('on', idx === i); });
+
   if (failed[i]){
     lbImg.style.display = 'none';
     lbPh.style.display = 'flex';
@@ -612,7 +1067,6 @@ function renderLb(){
     lbImg.src = imgs[i].src;
     lbImg.alt = '风格 ' + (i + 1);
   }
-  lbImgbox.style.clipPath = tornEdge();
   var link = BLOG[i];
   if (link){ lbLink.href = link; lbLink.style.display = 'inline-flex'; }
   else lbLink.style.display = 'none';
@@ -632,7 +1086,7 @@ function closeLb(){
   lbOpen = false;
   lightbox.classList.remove('open');
   lightbox.setAttribute('aria-hidden', 'true');
-  reshuffle();  /* 返回混合态：重新随机切割 */
+  reshuffle();
 }
 
 function stepLb(dir){
@@ -645,11 +1099,24 @@ $('lbPrev').addEventListener('click', function(){ stepLb(-1); });
 $('lbNext').addEventListener('click', function(){ stepLb(1); });
 lightbox.querySelector('.lb-scrim').addEventListener('click', closeLb);
 
+/* ================= 全局键盘快捷键 ================= */
 addEventListener('keydown', function(e){
-  if (!lbOpen) return;
-  if (e.key === 'Escape') closeLb();
-  else if (e.key === 'ArrowLeft') stepLb(-1);
-  else if (e.key === 'ArrowRight') stepLb(1);
+  if (lbOpen){
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowLeft') stepLb(-1);
+    else if (e.key === 'ArrowRight') stepLb(1);
+    return;
+  }
+  if (sheetOpen){
+    if (e.key === 'Escape' || e.key === 'g' || e.key === 'G') closeSheet();
+    return;
+  }
+  if (e.code === 'Space'){ e.preventDefault(); reshuffle(); }
+  else if (e.key === 'g' || e.key === 'G'){ openSheet(); }
+  else if (e.key === 'a' || e.key === 'A'){ $('autoBtn').click(); }
+  else if (e.key === '1'){ setCutMode('voronoi'); }
+  else if (e.key === '2'){ setCutMode('jagged'); }
+  else if (e.key === '3'){ setCutMode('slats'); }
 });
 
 /* 移动端滑动切换 */
@@ -674,8 +1141,8 @@ $('autoBtn').addEventListener('click', function(){
   $('autoIcon').innerHTML = auto ? '<path d="M7 5v14M17 5v14"/>' : '<path d="M8 5v14l11-7z"/>';
   clearInterval(autoTimer);
   if (auto) autoTimer = setInterval(function(){
-    if (!lbOpen && !document.hidden) reshuffle();
-  }, 5000);
+    if (!lbOpen && !sheetOpen && !document.hidden) reshuffle();
+  }, 4800);
 });
 
 })();
