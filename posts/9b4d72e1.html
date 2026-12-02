@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>漏传一个参数，把整个社会跑反了 | tripodxu的博客</title><meta name="author" content="tripodxu"><meta name="copyright" content="tripodxu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="复盘社会结构仿真系统 Stratify（rules-v19、105 项注册参数）从确定性内核到四千余场批量实验的工程与科学边界：一次静默回落 RandomPolicy 的脚本缺陷、跨 VPS 续跑实现 10&#x2F;10 逐位复现，以及为什么宁可诚实宣判三态涌现未通过。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="漏传一个参数，把整个社会跑反了">
+<meta property="og:url" content="https://logicc.top/posts/9b4d72e1.html">
+<meta property="og:site_name" content="tripodxu的博客">
+<meta property="og:description" content="复盘社会结构仿真系统 Stratify（rules-v19、105 项注册参数）从确定性内核到四千余场批量实验的工程与科学边界：一次静默回落 RandomPolicy 的脚本缺陷、跨 VPS 续跑实现 10&#x2F;10 逐位复现，以及为什么宁可诚实宣判三态涌现未通过。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://logicc.top/img/promo/07-stratify-lab.png">
+<meta property="article:published_time" content="2026-11-30T13:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T17:10:58.486Z">
+<meta property="article:author" content="tripodxu">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Cloudflare">
+<meta property="article:tag" content="仿真">
+<meta property="article:tag" content="复盘">
+<meta property="article:tag" content="项目">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://logicc.top/img/promo/07-stratify-lab.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "漏传一个参数，把整个社会跑反了",
+  "url": "https://logicc.top/posts/9b4d72e1.html",
+  "image": "https://logicc.top/img/promo/07-stratify-lab.png",
+  "datePublished": "2026-11-30T13:00:00.000Z",
+  "dateModified": "2026-12-01T17:10:58.486Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "tripodxu",
+      "url": "https://logicc.top/tripodxu%E7%9A%84%E5%8D%9A%E5%AE%A2"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://logicc.top/posts/9b4d72e1.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":150,"languages":{"author":"作者: tripodxu","link":"链接: ","source":"来源: tripodxu的博客","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '漏传一个参数，把整个社会跑反了',
+  isHighlightShrink: true,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/customer.css"><link rel="stylesheet" href="/css/editorial.css"><script src="/js/img-fallback.js"></script><!-- hexo injector head_end start -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.0.0"><link rel="alternate" href="/atom.xml" title="tripodxu的博客" type="application/atom+xml">
+</head><body><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+btf.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+
+</script><link rel="stylesheet" href="/css/big-counter.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><div class="bg-animation" id="web_bg" style="background-color: #f4f6f9;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">72</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">42</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives"><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags"><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories"><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/toys"><span> 小玩意</span></a></div><div class="menus_item"><a class="site-page" href="/skills"><span> Skills</span></a></div><div class="menus_item"><a class="site-page" href="/about"><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">tripodxu的博客</span></a><a class="nav-page-title" href="/"><span class="site-name">漏传一个参数，把整个社会跑反了</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives"><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags"><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories"><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/toys"><span> 小玩意</span></a></div><div class="menus_item"><a class="site-page" href="/skills"><span> Skills</span></a></div><div class="menus_item"><a class="site-page" href="/about"><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">漏传一个参数，把整个社会跑反了</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-30T13:00:00.000Z" title="发表于 2026-11-30 21:00:00">2026-11-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T17:10:58.486Z" title="更新于 2026-12-02 01:10:58">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E9%A1%B9%E7%9B%AE/">项目</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3.1k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>10分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><p>搭一台社会仿真器，最容易滑进的陷阱叫自我感动：写几百行规则，画几张曲线漂亮的图表，挑一组顺眼的参数跑出高低错落的阶层，然后顺理成章宣布自己复现了某种社会定律。</p>
+<p>Stratify 从动笔第一天就冲着这股诱惑反着修筑护栏。结果走到十一月下旬，真撞上了一次足以掀翻整批实验的事故：未过类型检查的批量实验脚本漏传了一个策略字段，程序没有报错、没有崩溃，而是默默退回纯随机策略，把整个模拟社会的流动方向彻底跑反了。</p>
+<span id="more"></span>
+
+<div class="ed-shell" data-ed-kind="essay"></div>
+
+<dl class="ed-ledger">
+  <div class="ed-ledger-cell">
+    <dt>规则与参数契约</dt>
+    <dd>rules-v19<small>105 项注册参数，结算函数零裸字面量</small></dd>
+  </div>
+  <div class="ed-ledger-cell">
+    <dt>R5 探索战役规模</dt>
+    <dd>4,160 场仿真<small>10 项预注册实验，3,680 分片任务</small></dd>
+  </div>
+  <div class="ed-ledger-cell">
+    <dt>离线逐位复核</dt>
+    <dd>10 / 10<small>跨两台 VPS 续跑，SHA-256 逐位一致</small></dd>
+  </div>
+  <div class="ed-ledger-cell">
+    <dt>真实模型因果测验</dt>
+    <dd>60 / 60 live<small>P6-14 提示词对照确认局部因果效应</small></dd>
+  </div>
+</dl>
+
+<h2 id="先修确定性骨架，最后才请模型进门"><a href="#先修确定性骨架，最后才请模型进门" class="headerlink" title="先修确定性骨架，最后才请模型进门"></a>先修确定性骨架，最后才请模型进门</h2><p>这套系统沿袭了前面棋馆与钢琴立下的同一条分工铁律：大模型只管在代码枚举出的合法行动里做选择，一分钱的算术都不许模型碰。所有财富增长、阶层跃迁、竞争输赢、寿命损耗、关系网重连和宏观统计，全交由零外部依赖的纯 TypeScript 确定性内核（<code>engine-v0.16.0</code>）结算。</p>
+<p>为了保证任何一个实验结论都能在几天、几个月后被人拿着配置原样复算，内核从 P0 阶段起就钉死了五条硬纪律：</p>
+<ul>
+<li><strong>可寻址随机</strong>：全仓禁用 <code>Math.random()</code>，也不使用全局共享单随机流。每一次掷骰子都经由纯函数 <code>R(seed, tick, agentId, eventTag, counter)</code> 算出。只要种子和事件坐标不变，前面删改别的旁支事件也不会把后面所有人的命运串味。</li>
+<li><strong>固定七段管线</strong>：每个仿真日严格按顺序走完七步：主动行动、日常积累、被动跌落、寿命与死亡、网络重构、宏观指标、慢变量更新。顺序不随 UI 视图变动。</li>
+<li><strong>参数注册表</strong>：全部 105 项业务常数集中登记在 <code>ParameterRegistry</code> 里，逐条写明单位、合法值域和公式出处，并打进 <code>paramsHash</code>；结算代码里不准藏任何裸写的魔法数字。</li>
+<li><strong>纯函数派生初始世界</strong>：初始人口、年龄和关系网完全由 <code>(config, seed)</code> 推导，不接受手工捏造的名单，且 <code>seed</code> 单独剥离在 <code>configHash</code> 之外。</li>
+<li><strong>端侧各守边界</strong>：浏览器只做小规模交互、可视化和回放；Cloudflare Worker 只管静态页、受控代理和读写；D1 存元数据与聚合指标，海量事件分块压缩进 R2；动辄数千场的大规模参数扫描统统放到独立 Linux VPS 的批量 Runner 上跑，但三端共用同一份纯内核。</li>
+</ul>
+<figure class="ed-plate">
+  <div class="ed-plate-frame">
+    <img src="/img/promo/07-stratify.png" alt="Stratify 生态场主画面，展示确定性派生人口、五层地层与配置哈希栏" decoding="async">
+  </div>
+  <figcaption>页脚把规则版本、配置 SHA-256 与初始人口 SHA-256 全部摊在明面，任何一张截图都能反向追溯到唯一配置。</figcaption>
+</figure>
+
+<p>跨运行时的微小漂移也被提前揪了出来。按 ADR 0001 实测，哪怕同属 V8 引擎，Node 与 Cloudflare <code>workerd</code> 在 <code>Math.exp</code>、<code>Math.log</code>、<code>Math.cos</code> 上偶尔也会冒出 1 ulp 的末位浮点差，长跑上万 tick 足以令最终哈希分叉。所以权威哈希只在同一 V8 运行时线内做逐位比对，Safari 与 Firefox 前端则坦诚挂上非权威运行时标记。</p>
+<h2 id="漏传一个参数，把整个社会跑反了"><a href="#漏传一个参数，把整个社会跑反了" class="headerlink" title="漏传一个参数，把整个社会跑反了"></a>漏传一个参数，把整个社会跑反了</h2><p>11 月 24 日的 <code>changes/0106</code> 审计记录了整个项目最惊险的一次纠偏。</p>
+<p>在 <code>src/runner/run-cell.ts</code> 里，同步决策策略的解析写法原本是一段看似稳妥的三元链：判断传入的 <code>options.policy</code> 是 <code>mock-weighted-v1</code> 还是 <code>mock-weighted-v2</code>，其余情况回落到 <code>new RandomPolicy()</code>。在 TypeScript 源码与单测里，<code>policy</code> 字段是必填项，编译器看得很牢，谁漏填都过不了类型检查。</p>
+<p>问题出在 <code>scripts/</code> 目录下那些跳过 <code>tsc</code> 直接由 Node 执行的 <code>.mjs</code> 实验脚本。从 11 月 18 日起，陆续有十来个脚本在调用 <code>runSingle(cfg, seed, {})</code> 时顺手漏掉了 <code>policy: &#39;mock-weighted-v1&#39;</code>。于是 <code>options.policy</code> 悄悄变成了 <code>undefined</code>，三元链一声不响掉进兜底分支，整批实验实际上跑成了均匀随机策略 <code>random-uniform-v1</code>。</p>
+<table>
+<thead>
+<tr>
+<th align="left">实验与实际运行策略</th>
+<th align="left">开放参数组 A (<code>share=1, w=0</code>)</th>
+<th align="left">稀缺参数组 B–F (<code>share&lt;1</code>)</th>
+<th align="left">观察到的体制方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>P6-06</code>（显式传入 <code>mock-weighted-v1</code>）</td>
+<td align="left"><code>P0=0.548, Mup=0.960, S=0.019, O=0.796</code></td>
+<td align="left"><code>P0=0.000, Mup=0.011, S=0.319, O=0.240</code></td>
+<td align="left">A 高流动开放，B–F 低流动闭合（<code>TV(P)=0.723</code>）</td>
+</tr>
+<tr>
+<td align="left"><code>changes/0020</code>（显式 <code>random-uniform-v1</code>）</td>
+<td align="left">-</td>
+<td align="left"><code>P0=0.617–0.680, Mup=0.864–0.906</code></td>
+<td align="left">随机策略高频误点下降，拉低重心并制造虚假高流动</td>
+</tr>
+<tr>
+<td align="left"><code>P6-09</code> &#x2F; <code>P6-12</code> &#x2F; 初版 <code>R5</code>（漏传字段）</td>
+<td align="left"><code>P0=0.985, Mup=0.631, S=0.257, O=0.672</code></td>
+<td align="left"><code>P0=0.638, Mup=0.885, S=0.016, O=0.901</code></td>
+<td align="left">与随机基线吻合，体制差异彻底颠倒</td>
+</tr>
+</tbody></table>
+<p>同一轮排查还顺藤摸瓜抓出了第二条静默漏网的鱼：初版 <code>r5-campaign.mjs</code> 的 worker 线程只认 <code>task.kind === &#39;pair&#39;</code>，压根没处理 <code>kind: &#39;pert&#39;</code>，导致三百个微扰实验任务一声不响全走成了普通单跑，分析脚本静默吐出一张空分组表。</p>
+<p>如果当时只看曲线有起伏就草草发结论，这份颠倒黑白的读数早就混进定稿了。发现异常后，我没有拿旧数据修修补补，而是直接把静默兜底删掉、改成未知策略即刻抛错，补上接线单测，废掉旧批结果，带着硬化后的 <code>r5-prereg-v2</code> 推倒重跑。</p>
+<h2 id="四千一百六十场仿真，和不敢轻易许下的三态结论"><a href="#四千一百六十场仿真，和不敢轻易许下的三态结论" class="headerlink" title="四千一百六十场仿真，和不敢轻易许下的三态结论"></a>四千一百六十场仿真，和不敢轻易许下的三态结论</h2><p>把策略漏洞焊死之后，整套科学验证才真正站稳了脚跟。</p>
+<p>先是 <code>P6-15</code>（40 人，660&#x2F;660 任务）与 <code>P6-15b</code>（600 人，60&#x2F;60 任务）在真实 <code>mock-weighted-v1</code> 与 <code>rules-v19</code> 默认配置下把 G6 D1 校准收了口：在旧条件 4（ADR 0006）与新条件 4（ADR 0010）双口径下，<code>k=2</code> 两体制分离均稳稳通过（<code>ARI=1.000</code>、<code>sil=0.6602</code>、<code>TV(P)=0.7279</code>）；微扰冲击在 40、200、1000 三种人口规模下做到 100% 吸收；把体制 II 的阶层持有成本乘子设回 <code>ψ=1</code> 做消融，<code>TV(P)</code> 落在 <code>0.2425</code>（置信区间 <code>[0.2358, 0.2502]</code>），30 组样本五个阶层全部同向，100% 跨过基线第 95 百分位。</p>
+<p>紧跟着重启的 R5 大规模探索战役一共跑完十项预注册实验，精确执行了 <strong>3,680 个分片任务、4,160 场仿真</strong>，全程零策略失配。期间还赶上一场现实插曲：承载前 3,651 个任务的上海 VPS（<code>lhsh</code>，Node <code>v22.23.4</code>）在 11 月 29 日下午五点到期停服，最后 29 个三千人规模的大分片带着检查点和构建产物整包迁往另一台同 V8 12.4 运行时线的 Linux VPS（<code>1xu</code>，Node <code>v22.23.3</code>）无缝续跑收官。全部 3,680 份分片拉回本地离线重算，十项实验的 <code>result.json</code> 与远端产出做到 <strong>10&#x2F;10 SHA-256 逐位一致</strong>。</p>
+<div class="ed-diptych">
+  <figure>
+    <div class="ed-plate-frame">
+      <img src="/img/promo/07-stratify-macro.png" alt="Stratify 宏观分析页五维指纹与阶级结构堆叠图" loading="lazy" decoding="async">
+    </div>
+    <figcaption>宏观页直接把五维窗口均值与观测极差画在同一条标尺上，防止把偶然终局帧误读成稳态。</figcaption>
+  </figure>
+  <figure>
+    <div class="ed-plate-frame">
+      <img src="/img/promo/07-stratify-lab.png" alt="Stratify 实验台已校准两体制预设与预检指纹栏" loading="lazy" decoding="async">
+    </div>
+    <figcaption>实验台只允许把通过 P6-15/P6-15b 双口径检验的两套体制挂上已校准标签，其余一律明标未校准。</figcaption>
+  </figure>
+</div>
+
+<p>至于接上真实大模型的部分，我在 <code>P6-11</code>（30 对）和 <code>P6-14</code>（60&#x2F;60 真实在线调用）里做了提示词对照实验，对比 <code>survival_hint</code> 与 <code>neutral</code> 两种提示词对开放度 <code>O</code>、隔离度 <code>S</code> 和上升参与率 <code>Mup</code> 的影响，确认了清晰的局部因果效应（<code>passesCausalClaim=true</code>）。但这份结论的边界同样划得很死：它只对这套提示词和单一模型 <code>jev-1.13-free</code> 成立，而且真实模型输出不承诺跨时间确定，要复现只能靠落盘下来的决策日志原样重放。</p>
+<p>更有分量的，其实是那些没有通过的结果。写研究代码时，敢把负结果钉在首页比报喜难得多：</p>
+<ul>
+<li>传统 <code>k ≥ 3</code> 三态离散涌现始终未通过验收；R5 的二维相图扫描确认在 <code>w ≥ 15</code> 内部只有单调平滑连续统，没有第三个独立吸引盆地，只在零稀缺边界 <code>(share ≤ 0.85, w = 0)</code> 出现过不稳定的倒金字塔边缘现象（<code>ARI min = 0.6622 &lt; 0.70</code>）。</li>
+<li>机制消融里，去掉网络机会 <code>β</code>、锁死开放度 <code>O</code>、关闭拥挤 <code>η</code>、关闭分化反馈 <code>κ</code> 四项效应量均低于 <code>0.10</code>，当前主要靠阶层持有成本乘子 <code>ψ</code> 拉开体制差距。</li>
+<li>三千人稀疏格点连续统切片被证伪，<code>r5-gen-n1000</code> 代际通道实验记为负结果，原计划的 E7 正式跳过。</li>
+</ul>
+<p>所以前端 <code>src/app/presets.ts</code> 里，只有通过校验的两套体制预设才允许挂上 <code>calibrated: true</code>，其余演示与消融预设统统打上醒目的未校准标记。证据先于标签，是这套系统里最不妥协的一条规矩。</p>
+<h2 id="地层观测台前端重构与零漂移红线"><a href="#地层观测台前端重构与零漂移红线" class="headerlink" title="地层观测台前端重构与零漂移红线"></a>地层观测台前端重构与零漂移红线</h2><p>11 月 26 日的 <code>changes/0111</code> 把整个前端表现层按地层观测台的视觉隐喻推倒重画了一遍：五层阶级换成页岩、粉砂岩、灰岩、片岩与金矿脉五种地质纹理；自托管 81.5 KB 的 <code>Atkinson Hyperlegible Next</code> 与 <code>Mono</code> 可变字体并全局开启等宽对齐数字；个体栏加上横向钻孔岩芯条，宏观页把阶级堆叠图和存活人数下轨压进同一组同步十字线；所有动效老实遵守 <code>prefers-reduced-motion</code>。</p>
+<figure class="ed-plate">
+  <div class="ed-plate-frame">
+    <img src="/img/promo/07-stratify-running.png" alt="地层观测台运行收口界面，左侧地质剖面、底部时间轴快照条与右侧钻孔编年史" loading="lazy" decoding="async">
+  </div>
+  <figcaption>纯表现层重构：界面彻底重画，底层内核、哈希、旧快照与离线导入包保持逐位兼容。</figcaption>
+</figure>
+
+<p>整个重构最硬的一条验收标准是实验可比性零影响：<code>src/core</code>、<code>src/decision</code>、<code>src/runner</code> 和冻结预设一行未改，所有 <code>configHash</code>、<code>paramsHash</code>、<code>initialPopulationHash</code> 与 golden 测试逐位不变，旧存档与离线 Bundle 直接能读。换完外衣，实验台里的秤一毫克都没偏。</p>
+<div class="ed-note">
+  <span class="ed-note-label">当前尚未收口的几项运维债</span>
+  虽然 Preview（<code>stratify.logicc.top</code>）与 Production（<code>stratify-prod.logicc.top</code>）均已于 11 月 30 日刷新上线并做过 D1 备份恢复与回滚演练，但 P7 正式发布硬化尚未全部收口：受 Cloudflare Workers 免费版五个 Cron 槽位上限所限，定时保留任务与 R2 孤儿对象清理还没挂上，生产环境的 <code>RUNNER_TOKEN</code> 上传验证与小额真实 Jev 生产冒烟也在待办清单里。公开主分支 <code>main</code> 目前仍停留在早期 <code>rules-v11</code> 基线，完整 <code>rules-v19</code>、R5 终版报告与地层观测台重构代码均在 <code>zcodes11.4</code> 分支公开可查。
+</div>
+
+<p>做完这四千多场仿真，回头看那次漏传参数的事故，我反倒觉得它来得很值。没有那次翻车，我不会意识到自己在 TypeScript 编译边界之外还留了一片裸奔的脚本自留地，也不会逼自己把每一份实验都跑成离线可逐位复核的 SHA-256 账本。模型和图表都很容易讲出好听的故事，工程要做的，是把讲假故事的路一条条堵死。</p>
+<h2 id="源码索引"><a href="#源码索引" class="headerlink" title="源码索引"></a>源码索引</h2><p>仓库公开在 <a target="_blank" rel="noopener" href="https://github.com/tripodxu/meme">tripodxu&#x2F;meme</a>（最新观测台与 R5 归档在 <code>zcodes11.4</code> 分支），线上站为 <a target="_blank" rel="noopener" href="https://stratify.logicc.top/">stratify.logicc.top</a>。规则规格见 <code>rule.md</code>（13 章 59 条），策略回落审计与修复记在 <code>docs/changes/0106-runsingle-policy-fallthrough-audit.md</code>，地层观测台视觉重构在 <code>docs/changes/0111-frontend-strata-redesign.md</code> 与 <code>DESIGN.md</code>，G6 D1 两体制校准与 R5 终版报告位于 <code>docs/research/2026-11-24-p6-15-g6-d1-calibration-report.md</code> 及 <code>docs/research/2026-11-30-r5-campaign-final-report.md</code>。</p>
+<div class="ed-dossier">
+  <div class="ed-dossier-main">
+    <span class="ed-dossier-name">Stratify 地层观测台</span>
+    <span class="ed-dossier-host">stratify.logicc.top</span>
+  </div>
+  <div class="ed-dossier-links">
+    <a class="ed-dossier-btn" href="https://stratify.logicc.top" target="_blank" rel="noopener">打开观测台 ↗</a>
+    <a class="ed-dossier-link" href="/posts/6a3e91c4.html">读产品手记</a>
+    <a class="ed-dossier-link" href="https://github.com/tripodxu/meme" target="_blank" rel="noopener">GitHub 源码</a>
+    <a class="ed-dossier-link" href="/toys/">← 返回小玩意</a>
+  </div>
+</div>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="tripodxu的博客">tripodxu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://logicc.top/posts/9b4d72e1.html">https://logicc.top/posts/9b4d72e1.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://logicc.top" target="_blank">tripodxu的博客</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Cloudflare/">Cloudflare</a><a class="post-meta__tags" href="/tags/%E9%A1%B9%E7%9B%AE/">项目</a><a class="post-meta__tags" href="/tags/%E5%A4%8D%E7%9B%98/">复盘</a><a class="post-meta__tags" href="/tags/AI/">AI</a><a class="post-meta__tags" href="/tags/%E4%BB%BF%E7%9C%9F/">仿真</a></div><div class="post-share"><div class="social-share" data-image="/img/promo/07-stratify-lab.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/5d2a64f8.html" title="把五次崩盘装进同一块仪表盘"><img class="cover" src="/img/promo/09-crisis.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">把五次崩盘装进同一块仪表盘</div></div><div class="info-2"><div class="info-item-1">筹备上线中的通用金融市场与危机仿真终端 CRISIS ENGINE 手记：同一套内核装进 1929、1987、1997、2008 与 2023 硅谷银行五个历史场景，支持做多做空、CDS/CDO 瀑布、银行间传染拓扑与平行时间线反事实推演。</div></div></div></a><a class="pagination-related" href="/posts/6a3e91c4.html" title="把社会分层画成一块岩芯"><img class="cover" src="/img/promo/07-stratify.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">把社会分层画成一块岩芯</div></div><div class="info-2"><div class="info-item-1">一台能随时暂停、单步推进、切进任意个体视角，也能原地分叉平行宇宙的社会分层仿真器。五层社会结构按页岩到金矿脉画成地质剖面，所有规则与一百零五项参数全部敞开可调。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/16bb7f87.html" title="摇骰子比读者走得远"><img class="cover" src="/img/promo/02-jevtown-ladder.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-28</div><div class="info-item-2">摇骰子比读者走得远</div></div><div class="info-2"><div class="info-item-1">让大模型扮演读者通常靠生成评论，贵且无法复现。我反着做了一套概率判定系统：模型不写一个字，只返回分布。三臂实验却撞出一个反直觉的结果：摇骰子四波传遍全城，真实模型把冷淡草稿拦死在第一波。</div></div></div></a><a class="pagination-related" href="/posts/e2b6bfa3.html" title="琴声断在第三小节"><img class="cover" src="/img/promo/03-jevpiano-motif.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-28</div><div class="info-item-2">琴声断在第三小节</div></div><div class="info-2"><div class="info-item-1">一架浏览器里的即兴钢琴，上线后听到的第一句反馈是只能弹两小节。翻完 123 次提交、73 轮调音和 267 项单测，真正卡住实时生成系统的，往往在时限、接口粒度和对不上账的静默缺口里。</div></div></div></a><a class="pagination-related" href="/posts/4aa2c2a.html" title="对手越强，模型越闭嘴"><img class="cover" src="/img/promo/01-jevqipan-data.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-28</div><div class="info-item-2">对手越强，模型越闭嘴</div></div><div class="info-2"><div class="info-item-1">把跑了一个月的五子棋系统当成自然实验，翻完 936 局、56,723 手归档棋谱：十四级确定性规则接管了 65% 到 76% 的落子，且对手思考越久模型越没机会发言；122 盘败局经逐手排查零失误，全部输在算不出强制胜。</div></div></div></a><a class="pagination-related" href="/posts/820b2ade.html" title="报错被遮罩盖住了"><img class="cover" src="/img/promo/06-mail-desk.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-19</div><div class="info-item-2">报错被遮罩盖住了</div></div><div class="info-2"><div class="info-item-1">临时邮箱的访客只给三十秒耐心。复盘一间从开源快照独立演进 40 天、153 次提交的临时邮局：六次测试全绿却静默答错的事故、八种凭据的权限边界、用数据库主键锁死匿名额度，以及给不承诺语义的上游建假服务重放。</div></div></div></a><a class="pagination-related" href="/posts/5d2a64f8.html" title="把五次崩盘装进同一块仪表盘"><img class="cover" src="/img/promo/09-crisis.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-01</div><div class="info-item-2">把五次崩盘装进同一块仪表盘</div></div><div class="info-2"><div class="info-item-1">筹备上线中的通用金融市场与危机仿真终端 CRISIS ENGINE 手记：同一套内核装进 1929、1987、1997、2008 与 2023 硅谷银行五个历史场景，支持做多做空、CDS/CDO 瀑布、银行间传染拓扑与平行时间线反事实推演。</div></div></div></a><a class="pagination-related" href="/posts/bb926a11.html" title="删掉的词又活了过来"><img class="cover" src="/img/promo/05-vocab-feedback.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-16</div><div class="info-item-2">删掉的词又活了过来</div></div><div class="info-2"><div class="info-item-1">一个雅思 3568 词刷词站跑了 46 天、82 次提交。最让人头疼的故障全都不抛异常：删掉的生词在另一台设备原地复活，切换账号写串命名空间，导出的备份被自家导入器全盘拒收。</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">tripodxu</div><div class="author-info-description">分享知识和生活感悟</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">72</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">42</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/tripodxu"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/tripodxu" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:xd04040212@163.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">考研笔记（数学 / 408）在持续整理，右侧分类可直接跳。<br>做过的几个小东西收在「小玩意」里，都能点开玩。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E4%BF%AE%E7%A1%AE%E5%AE%9A%E6%80%A7%E9%AA%A8%E6%9E%B6%EF%BC%8C%E6%9C%80%E5%90%8E%E6%89%8D%E8%AF%B7%E6%A8%A1%E5%9E%8B%E8%BF%9B%E9%97%A8"><span class="toc-number">1.</span> <span class="toc-text">先修确定性骨架，最后才请模型进门</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BC%8F%E4%BC%A0%E4%B8%80%E4%B8%AA%E5%8F%82%E6%95%B0%EF%BC%8C%E6%8A%8A%E6%95%B4%E4%B8%AA%E7%A4%BE%E4%BC%9A%E8%B7%91%E5%8F%8D%E4%BA%86"><span class="toc-number">2.</span> <span class="toc-text">漏传一个参数，把整个社会跑反了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E5%8D%83%E4%B8%80%E7%99%BE%E5%85%AD%E5%8D%81%E5%9C%BA%E4%BB%BF%E7%9C%9F%EF%BC%8C%E5%92%8C%E4%B8%8D%E6%95%A2%E8%BD%BB%E6%98%93%E8%AE%B8%E4%B8%8B%E7%9A%84%E4%B8%89%E6%80%81%E7%BB%93%E8%AE%BA"><span class="toc-number">3.</span> <span class="toc-text">四千一百六十场仿真，和不敢轻易许下的三态结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%B0%E5%B1%82%E8%A7%82%E6%B5%8B%E5%8F%B0%E5%89%8D%E7%AB%AF%E9%87%8D%E6%9E%84%E4%B8%8E%E9%9B%B6%E6%BC%82%E7%A7%BB%E7%BA%A2%E7%BA%BF"><span class="toc-number">4.</span> <span class="toc-text">地层观测台前端重构与零漂移红线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E7%B4%A2%E5%BC%95"><span class="toc-number">5.</span> <span class="toc-text">源码索引</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/5d2a64f8.html" title="把五次崩盘装进同一块仪表盘"><img src="/img/promo/09-crisis.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="把五次崩盘装进同一块仪表盘"/></a><div class="content"><a class="title" href="/posts/5d2a64f8.html" title="把五次崩盘装进同一块仪表盘">把五次崩盘装进同一块仪表盘</a><time datetime="2026-12-01T12:00:00.000Z" title="发表于 2026-12-01 20:00:00">2026-12-01</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/9b4d72e1.html" title="漏传一个参数，把整个社会跑反了"><img src="/img/promo/07-stratify-lab.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="漏传一个参数，把整个社会跑反了"/></a><div class="content"><a class="title" href="/posts/9b4d72e1.html" title="漏传一个参数，把整个社会跑反了">漏传一个参数，把整个社会跑反了</a><time datetime="2026-11-30T13:00:00.000Z" title="发表于 2026-11-30 21:00:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/6a3e91c4.html" title="把社会分层画成一块岩芯"><img src="/img/promo/07-stratify.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="把社会分层画成一块岩芯"/></a><div class="content"><a class="title" href="/posts/6a3e91c4.html" title="把社会分层画成一块岩芯">把社会分层画成一块岩芯</a><time datetime="2026-11-28T12:00:00.000Z" title="发表于 2026-11-28 20:00:00">2026-11-28</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/3f7c85a2.html" title="一张不连外网的宣纸卦盘"><img src="/img/promo/08-zhouyi.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一张不连外网的宣纸卦盘"/></a><div class="content"><a class="title" href="/posts/3f7c85a2.html" title="一张不连外网的宣纸卦盘">一张不连外网的宣纸卦盘</a><time datetime="2026-11-26T11:30:00.000Z" title="发表于 2026-11-26 19:30:00">2026-11-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/7e1b49d3.html" title="展厅角落里的三件小品"><img src="/img/promo/10-prism.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="展厅角落里的三件小品"/></a><div class="content"><a class="title" href="/posts/7e1b49d3.html" title="展厅角落里的三件小品">展厅角落里的三件小品</a><time datetime="2026-11-22T12:30:00.000Z" title="发表于 2026-11-22 20:30:00">2026-11-22</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By tripodxu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.0.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><script src="/js/tw_cn.js?v=5.7.0"></script><div class="js-pjax"></div><div class="footer-running-time" style="text-align:center;padding:6px 0 2px;font-size:13px;color:#8b949c;">本站已运行：<span id="running-time">0 天 0 小时 0 分钟 0 秒</span></div><script>(function(){var s=new Date("2025-10-20T00:00:00");function u(){var n=new Date(),d=Math.floor((n-s)/1e3),D=Math.floor(d/86400);d-=D*86400;var H=Math.floor(d/3600)%24;d-=H*3600;var M=Math.floor(d/60)%60,S=d%60;var el=document.getElementById("running-time");if(el)el.innerText=D+" 天 "+H+" 小时 "+M+" 分钟 "+S+" 秒"}document.addEventListener("DOMContentLoaded",function(){u();setInterval(u,1e3)});})();</script><script>setTimeout(function(){var ns=document.querySelectorAll("[id^=busuanzi_value_]");for(var i=0;i<ns.length;i++){var el=ns[i];if(el.querySelector(".fa-spinner")||!el.textContent.trim()){var box=el.closest(".post-meta-data")||el.parentElement;if(box)box.style.display="none"}}},6000);</script><audio id="background-music" src="https://cdn.jsdelivr.net/gh/tripodxu/blog-picture-source@main/1.mp3" loop preload="none" style="display: none;"></audio><div id="music-control" style="position: fixed; bottom: 80px; right: 20px; z-index: 999; cursor: pointer; background: rgba(73, 177, 245, 0.8); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); transition: all 0.3s;" onclick="toggleMusic()">🎵</div><script>var musicPlaying = false; var audio = null; function toggleMusic() { if (!audio) { audio = document.getElementById("background-music"); if (audio) { audio.volume = 0.5; } } if (audio) { if (musicPlaying) { audio.pause(); musicPlaying = false; document.getElementById("music-control").innerHTML = "🎵"; } else { audio.play().then(function() { musicPlaying = true; document.getElementById("music-control").innerHTML = "⏸️"; }).catch(function(err) { console.log("Play failed:", err); alert("请点击页面任意位置后再试"); }); } } } document.addEventListener("DOMContentLoaded", function() { audio = document.getElementById("background-music"); if (audio) { audio.volume = 0.5; } });</script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-nest.min.js"></script><script id="click-show-text" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-show-text.min.js" data-mobile="false" data-text="I,LOVE,DEAD,GOD,(╯°□°）╯,¯\_(ツ)_/¯,( ͡° ͜ʖ ͡°),ಠ_ಠ,¯\_(シ)_/¯,ʕ•ᴥ•ʔ,ಠ╭╮ಠ,(◉_◉),¯\_(ಠ_ಠ)_/¯,(⊙_⊙),(&gt;_&lt;),(¬‿¬),(☉_☉),(ಥ_ಥ),(☉д⊙),0x4F!3A,E7@AC:D1#,\\x1$B[31&amp;m,sudo rm% -f,404_D$EAD,NUL:0x^00,hash#FA@1C,ptr=0x$BAD,ssh 1&amp;337,ini*t 6,└─$ /dev/nu&gt;ll,SIGKIL@L-9,0day_7#R4P,hex DEA?DBEEF,rm -rf /#,NOP s&lt;led,jmp *%e&amp;ax,__stac&amp;k_chk,base64 -@d,EOF:4!18" data-fontsize="15px" data-random="true" async="async"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜点什么，比如 极限、VCF、Cloudflare" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.0"></script></div></div></body></html>

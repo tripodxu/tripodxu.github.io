@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>一张不连外网的宣纸卦盘 | tripodxu的博客</title><meta name="author" content="tripodxu"><meta name="copyright" content="tripodxu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="不调外部接口、不必注册账号的易学与传统历算站。六十四卦矩表、点爻查卦、三钱起爻、本地真太阳时八字紫微同排，以及把宜忌放回常识尺度的每日黄历。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一张不连外网的宣纸卦盘">
+<meta property="og:url" content="https://logicc.top/posts/3f7c85a2.html">
+<meta property="og:site_name" content="tripodxu的博客">
+<meta property="og:description" content="不调外部接口、不必注册账号的易学与传统历算站。六十四卦矩表、点爻查卦、三钱起爻、本地真太阳时八字紫微同排，以及把宜忌放回常识尺度的每日黄历。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://logicc.top/img/promo/08-zhouyi.png">
+<meta property="article:published_time" content="2026-11-26T11:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T17:12:47.831Z">
+<meta property="article:author" content="tripodxu">
+<meta property="article:tag" content="Cloudflare">
+<meta property="article:tag" content="历法">
+<meta property="article:tag" content="工具">
+<meta property="article:tag" content="易经">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://logicc.top/img/promo/08-zhouyi.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "一张不连外网的宣纸卦盘",
+  "url": "https://logicc.top/posts/3f7c85a2.html",
+  "image": "https://logicc.top/img/promo/08-zhouyi.png",
+  "datePublished": "2026-11-26T11:30:00.000Z",
+  "dateModified": "2026-12-01T17:12:47.831Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "tripodxu",
+      "url": "https://logicc.top/tripodxu%E7%9A%84%E5%8D%9A%E5%AE%A2"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://logicc.top/posts/3f7c85a2.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":150,"languages":{"author":"作者: tripodxu","link":"链接: ","source":"来源: tripodxu的博客","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '一张不连外网的宣纸卦盘',
+  isHighlightShrink: true,
+  isToc: false,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/customer.css"><link rel="stylesheet" href="/css/editorial.css"><script src="/js/img-fallback.js"></script><!-- hexo injector head_end start -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.0.0"><link rel="alternate" href="/atom.xml" title="tripodxu的博客" type="application/atom+xml">
+</head><body><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+btf.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+
+</script><link rel="stylesheet" href="/css/big-counter.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><div class="bg-animation" id="web_bg" style="background-color: #f4f6f9;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">72</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">42</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives"><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags"><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories"><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/toys"><span> 小玩意</span></a></div><div class="menus_item"><a class="site-page" href="/skills"><span> Skills</span></a></div><div class="menus_item"><a class="site-page" href="/about"><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">tripodxu的博客</span></a><a class="nav-page-title" href="/"><span class="site-name">一张不连外网的宣纸卦盘</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives"><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags"><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories"><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/toys"><span> 小玩意</span></a></div><div class="menus_item"><a class="site-page" href="/skills"><span> Skills</span></a></div><div class="menus_item"><a class="site-page" href="/about"><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">一张不连外网的宣纸卦盘</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-26T11:30:00.000Z" title="发表于 2026-11-26 19:30:00">2026-11-26</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T17:12:47.831Z" title="更新于 2026-12-02 01:12:47">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E4%BA%A7%E5%93%81/">产品</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1.3k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>3分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><p>上网查一卦爻辞，或者翻一眼今天的农历干支，常常是一件让人烦躁的小事。点开排在前面的网站，迎面先扑过来满屏金龙祥云、弹窗测算广告和必须扫码才能解锁的下半段解文。明明只是想把六画卦象摊平了安静看几行原文，却像误闯了一间扯着嗓子吆喝的夜市摊。</p>
+<p>玄机堂就是冲着这股噪点反着做的一张书桌：素色宣纸底、细墨线、印泥红标点，所有易学检索与天文历法都在浏览器本地算完，不调任何第三方接口，也不要你注册登录。</p>
+<span id="more"></span>
+
+<div class="ed-shell" data-ed-kind="note"></div>
+
+<h2 id="六十四卦矩表与点爻查卦"><a href="#六十四卦矩表与点爻查卦" class="headerlink" title="六十四卦矩表与点爻查卦"></a>六十四卦矩表与点爻查卦</h2><p>推开首页就是六十四卦查询。右半边是一张八乘八的八卦矩表，行取上卦，列取下卦，斜对角线上铺着浅底色的是八纯卦。手头要是只记得卦名、卦序，或者一串像 <code>111111</code> 这样的六位阴阳码，直接在表头输入就能筛出来。</p>
+<figure class="ed-plate ed-plate-wide">
+  <div class="ed-plate-frame">
+    <img src="/img/promo/08-zhouyi.png" alt="玄机堂六十四卦查询页面，左侧为可点击翻转阴阳的点爻选卦面板，右侧为八乘八六十四卦总表" decoding="async">
+  </div>
+  <figcaption>六十四卦查询：左侧点一下爻画即可翻转阴阳查卦，右侧八乘八总表一眼定位上下卦组合，并列互卦、错卦与综卦对照。</figcaption>
+</figure>
+
+<p>左侧还排着一道点爻选卦栏。从初九到上九排开六道墨条，点哪一爻就在阳爻与阴爻之间翻转，底下同步亮出对应的卦名、象意和六位码。每一卦点开后，卦辞、爻辞原文和白话并排陈列，互卦、错卦、综卦的切换也收在同一页里。</p>
+<p>栏底特意写了一行克制的小字：此处的点爻只用于查卦，不起卦，不记动爻。表头还留着一段读法提示，提醒读卦先看整卦处境，再按本次取爻规矩读对应爻辞，别把六爻当成同时落到头上的六件事，也别单凭一个卦名草率断吉凶。</p>
+<h2 id="三钱六掷，一次只问一件事"><a href="#三钱六掷，一次只问一件事" class="headerlink" title="三钱六掷，一次只问一件事"></a>三钱六掷，一次只问一件事</h2><p>真想按传统法子摇一卦，点进顶栏的问卜页。页面没有弄虚作假的声光电特效，中间只静静摆着三枚乾隆通宝铜钱：字面记二，背面记三，三枚相加得六、七、八、九，定出老阴、少阳、少阴、老阳。</p>
+<figure class="ed-plate ed-plate-wide">
+  <div class="ed-plate-frame">
+    <img src="/img/promo/08-zhouyi-divine.png" alt="玄机堂易经问卜页面，包含所问之事输入框与三枚乾隆通宝摇卦台" loading="lazy" decoding="async">
+  </div>
+  <figcaption>三钱起爻台：先写下具体要问的那一件事，再逐爻掷钱或连摇六次，自动排出本卦、变卦与动爻。</figcaption>
+</figure>
+
+<p>输入框上方挂着一句老规矩：先在心里把问题说清楚再摇卦，一次只问一件事，问过之后不反复重摇同一件事。其实这套规矩放到今天看也挺管用。很多人对着一桩犹豫不决的选择，真正缺的往往是坐下来把问题写清的那一分钟；一旦把纠结落成了文字，摇出来的本卦与变卦反倒像一面让人慢下来反观处境的镜子。</p>
+<h2 id="装在浏览器里的本地历算内核"><a href="#装在浏览器里的本地历算内核" class="headerlink" title="装在浏览器里的本地历算内核"></a>装在浏览器里的本地历算内核</h2><p>除了查卦与问卜，顶栏往后还挂着排盘、合婚与每日黄历三张常用历算表，底层共用一套跑在前端本地的节气与干支历法引擎。</p>
+<div class="ed-diptych ed-diptych-wide">
+  <figure>
+    <div class="ed-plate-frame">
+      <img src="/img/promo/08-zhouyi-paipan.png" alt="玄机堂八字命盘与紫微斗数同排界面，支持公历农历、公元民国及真太阳时经度校正" loading="lazy" decoding="async">
+    </div>
+    <figcaption>排盘页：填一份生辰即可同步排出四柱八字与紫微十二宫，支持可选的出生地经度真太阳时校正，不知时辰也能排。</figcaption>
+  </figure>
+  <figure>
+    <div class="ed-plate-frame">
+      <img src="/img/promo/08-zhouyi-almanac.png" alt="玄机堂每日黄历界面，呈现公农历、干支、节气、纳音、值神、宜忌、彭祖百忌与二十八星宿" loading="lazy" decoding="async">
+    </div>
+    <figcaption>每日黄历：把节气、干支、纳音、值神、冲煞、彭祖百忌、二十八星宿和建除十二神收在一张素净的日历牌里。</figcaption>
+  </figure>
+</div>
+
+<p>排盘页照顾到了真实生活里常碰到的边角情况：有人只记得农历生日，有人手头是老一辈留下的民国纪年，还有人压根不清楚自己确切的出生时辰。输入栏同时兼容公历与农历、公元与民国，出生时间分出精确时间、只知时辰和不知道三档，底下还提供按出生地经度折算的真太阳时校正开关。填完一份生辰，四柱八字和紫微斗数十二宫当场同排，全部计算留在你自己的浏览器里，生辰信息不往任何服务器发。</p>
+<p>每日黄历也延续了同样的平实脾气。公历、农历、干支、节气、纳音、值神、冲煞、宜忌、彭祖百忌、二十八星宿与建除日整齐落格，抬头上照样放着一句清醒的备注：宜忌是传统通则，具体事项仍要结合个人与场合判断。</p>
+<p>整座站以静态产物托管在 Cloudflare Workers 上，不挂外部接口，也没有任何订阅弹窗。想翻一翻《周易》原文、核对一个节气干支，或者找个安静地方摆一盘三钱起爻，推开门就能用。</p>
+<div class="ed-dossier">
+  <div class="ed-dossier-main">
+    <span class="ed-dossier-name">玄机堂 · 六十四卦</span>
+    <span class="ed-dossier-host">hexagram.logicc.top</span>
+  </div>
+  <div class="ed-dossier-links">
+    <a class="ed-dossier-btn" href="https://hexagram.logicc.top" target="_blank" rel="noopener">打开玄机堂 ↗</a>
+    <a class="ed-dossier-link" href="/toys/">← 返回小玩意</a>
+  </div>
+</div>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="tripodxu的博客">tripodxu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://logicc.top/posts/3f7c85a2.html">https://logicc.top/posts/3f7c85a2.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://logicc.top" target="_blank">tripodxu的博客</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%B7%A5%E5%85%B7/">工具</a><a class="post-meta__tags" href="/tags/%E5%8E%86%E6%B3%95/">历法</a><a class="post-meta__tags" href="/tags/%E6%98%93%E7%BB%8F/">易经</a><a class="post-meta__tags" href="/tags/Cloudflare/">Cloudflare</a></div><div class="post-share"><div class="social-share" data-image="/img/promo/08-zhouyi.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/6a3e91c4.html" title="把社会分层画成一块岩芯"><img class="cover" src="/img/promo/07-stratify.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">把社会分层画成一块岩芯</div></div><div class="info-2"><div class="info-item-1">一台能随时暂停、单步推进、切进任意个体视角，也能原地分叉平行宇宙的社会分层仿真器。五层社会结构按页岩到金矿脉画成地质剖面，所有规则与一百零五项参数全部敞开可调。</div></div></div></a><a class="pagination-related" href="/posts/7e1b49d3.html" title="展厅角落里的三件小品"><img class="cover" src="/img/promo/10-prism.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">展厅角落里的三件小品</div></div><div class="info-2"><div class="info-item-1">留在博客站内的三件轻巧器物：把二十五种人像锁进统一二十四顶点的千面画廊、单文件装下十余万颗 WebGL 星尘与水滴透镜的日记花园，以及只给网盘加一层轻量伪装的桌面工具 APLUSE。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/82fa45c7.html" title="用完即焚的分拣台"><img class="cover" src="/img/promo/06-mail-desk.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-31</div><div class="info-item-2">用完即焚的分拣台</div></div><div class="info-2"><div class="info-item-1">打开网页就领到一个临时邮箱，收完验证码直接丢掉。支持地址口令、一次性恢复凭据、Webhook 与长轮询 API，也给 AI 助手留好了专用的收码工具。</div></div></div></a><a class="pagination-related" href="/posts/39be72d5.html" title="在两件作品之间"><img class="cover" src="/img/promo/04-artrank-hero.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-31</div><div class="info-item-2">在两件作品之间</div></div><div class="info-2"><div class="info-item-1">每年年底想理一份自己的年度十佳，总会卡在打分上：星级跟着当天的心情晃，拖到第七名手就发僵。我做了一个二选一的排序工具，只让你在两件作品之间做一次取舍。</div></div></div></a><a class="pagination-related" href="/posts/820b2ade.html" title="报错被遮罩盖住了"><img class="cover" src="/img/promo/06-mail-desk.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-19</div><div class="info-item-2">报错被遮罩盖住了</div></div><div class="info-2"><div class="info-item-1">临时邮箱的访客只给三十秒耐心。复盘一间从开源快照独立演进 40 天、153 次提交的临时邮局：六次测试全绿却静默答错的事故、八种凭据的权限边界、用数据库主键锁死匿名额度，以及给不承诺语义的上游建假服务重放。</div></div></div></a><a class="pagination-related" href="/posts/7d2e94ba.html" title="一座不说话的小镇"><img class="cover" src="/img/promo/02-jevtown-desk.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-31</div><div class="info-item-2">一座不说话的小镇</div></div><div class="info-2"><div class="info-item-1">写完一段话发出去石沉大海，总忍不住猜是开头没写好还是没人看见。我造了一座一万格的中文小镇，在按下发布键之前，先让一万个虚拟读者各自表个态。</div></div></div></a><a class="pagination-related" href="/posts/c41a68f0.html" title="一架不弹第二遍的琴"><img class="cover" src="/img/promo/03-jevpiano-playing.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-31</div><div class="info-item-2">一架不弹第二遍的琴</div></div><div class="info-2"><div class="info-item-1">晚上写代码时放歌单，同一首歌循环到第三遍，思绪就跟着歌词跑了。我在浏览器里造了一架实时即兴的钢琴：点开就弹，每一遍都不重复，电脑键盘伸手就能一起合奏。</div></div></div></a><a class="pagination-related" href="/posts/9b4d72e1.html" title="漏传一个参数，把整个社会跑反了"><img class="cover" src="/img/promo/07-stratify-lab.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">漏传一个参数，把整个社会跑反了</div></div><div class="info-2"><div class="info-item-1">复盘社会结构仿真系统 Stratify（rules-v19、105 项注册参数）从确定性内核到四千余场批量实验的工程与科学边界：一次静默回落 RandomPolicy 的脚本缺陷、跨 VPS 续跑实现 10/10 逐位复现，以及为什么宁可诚实宣判三态涌现未通过。</div></div></div></a></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By tripodxu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.0.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><script src="/js/tw_cn.js?v=5.7.0"></script><div class="js-pjax"></div><div class="footer-running-time" style="text-align:center;padding:6px 0 2px;font-size:13px;color:#8b949c;">本站已运行：<span id="running-time">0 天 0 小时 0 分钟 0 秒</span></div><script>(function(){var s=new Date("2025-10-20T00:00:00");function u(){var n=new Date(),d=Math.floor((n-s)/1e3),D=Math.floor(d/86400);d-=D*86400;var H=Math.floor(d/3600)%24;d-=H*3600;var M=Math.floor(d/60)%60,S=d%60;var el=document.getElementById("running-time");if(el)el.innerText=D+" 天 "+H+" 小时 "+M+" 分钟 "+S+" 秒"}document.addEventListener("DOMContentLoaded",function(){u();setInterval(u,1e3)});})();</script><script>setTimeout(function(){var ns=document.querySelectorAll("[id^=busuanzi_value_]");for(var i=0;i<ns.length;i++){var el=ns[i];if(el.querySelector(".fa-spinner")||!el.textContent.trim()){var box=el.closest(".post-meta-data")||el.parentElement;if(box)box.style.display="none"}}},6000);</script><audio id="background-music" src="https://cdn.jsdelivr.net/gh/tripodxu/blog-picture-source@main/1.mp3" loop preload="none" style="display: none;"></audio><div id="music-control" style="position: fixed; bottom: 80px; right: 20px; z-index: 999; cursor: pointer; background: rgba(73, 177, 245, 0.8); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); transition: all 0.3s;" onclick="toggleMusic()">🎵</div><script>var musicPlaying = false; var audio = null; function toggleMusic() { if (!audio) { audio = document.getElementById("background-music"); if (audio) { audio.volume = 0.5; } } if (audio) { if (musicPlaying) { audio.pause(); musicPlaying = false; document.getElementById("music-control").innerHTML = "🎵"; } else { audio.play().then(function() { musicPlaying = true; document.getElementById("music-control").innerHTML = "⏸️"; }).catch(function(err) { console.log("Play failed:", err); alert("请点击页面任意位置后再试"); }); } } } document.addEventListener("DOMContentLoaded", function() { audio = document.getElementById("background-music"); if (audio) { audio.volume = 0.5; } });</script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-nest.min.js"></script><script id="click-show-text" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-show-text.min.js" data-mobile="false" data-text="I,LOVE,DEAD,GOD,(╯°□°）╯,¯\_(ツ)_/¯,( ͡° ͜ʖ ͡°),ಠ_ಠ,¯\_(シ)_/¯,ʕ•ᴥ•ʔ,ಠ╭╮ಠ,(◉_◉),¯\_(ಠ_ಠ)_/¯,(⊙_⊙),(&gt;_&lt;),(¬‿¬),(☉_☉),(ಥ_ಥ),(☉д⊙),0x4F!3A,E7@AC:D1#,\\x1$B[31&amp;m,sudo rm% -f,404_D$EAD,NUL:0x^00,hash#FA@1C,ptr=0x$BAD,ssh 1&amp;337,ini*t 6,└─$ /dev/nu&gt;ll,SIGKIL@L-9,0day_7#R4P,hex DEA?DBEEF,rm -rf /#,NOP s&lt;led,jmp *%e&amp;ax,__stac&amp;k_chk,base64 -@d,EOF:4!18" data-fontsize="15px" data-random="true" async="async"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜点什么，比如 极限、VCF、Cloudflare" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.0"></script></div></div></body></html>

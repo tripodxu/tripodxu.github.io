@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>把五次崩盘装进同一块仪表盘 | tripodxu的博客</title><meta name="author" content="tripodxu"><meta name="copyright" content="tripodxu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="筹备上线中的通用金融市场与危机仿真终端 CRISIS ENGINE 手记：同一套内核装进 1929、1987、1997、2008 与 2023 硅谷银行五个历史场景，支持做多做空、CDS&#x2F;CDO 瀑布、银行间传染拓扑与平行时间线反事实推演。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把五次崩盘装进同一块仪表盘">
+<meta property="og:url" content="https://logicc.top/posts/5d2a64f8.html">
+<meta property="og:site_name" content="tripodxu的博客">
+<meta property="og:description" content="筹备上线中的通用金融市场与危机仿真终端 CRISIS ENGINE 手记：同一套内核装进 1929、1987、1997、2008 与 2023 硅谷银行五个历史场景，支持做多做空、CDS&#x2F;CDO 瀑布、银行间传染拓扑与平行时间线反事实推演。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://logicc.top/img/promo/09-crisis.png">
+<meta property="article:published_time" content="2026-12-01T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T17:11:32.457Z">
+<meta property="article:author" content="tripodxu">
+<meta property="article:tag" content="Web Worker">
+<meta property="article:tag" content="仿真">
+<meta property="article:tag" content="金融">
+<meta property="article:tag" content="项目">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://logicc.top/img/promo/09-crisis.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "把五次崩盘装进同一块仪表盘",
+  "url": "https://logicc.top/posts/5d2a64f8.html",
+  "image": "https://logicc.top/img/promo/09-crisis.png",
+  "datePublished": "2026-12-01T12:00:00.000Z",
+  "dateModified": "2026-12-01T17:11:32.457Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "tripodxu",
+      "url": "https://logicc.top/tripodxu%E7%9A%84%E5%8D%9A%E5%AE%A2"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://logicc.top/posts/5d2a64f8.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":150,"languages":{"author":"作者: tripodxu","link":"链接: ","source":"来源: tripodxu的博客","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '把五次崩盘装进同一块仪表盘',
+  isHighlightShrink: true,
+  isToc: false,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/customer.css"><link rel="stylesheet" href="/css/editorial.css"><script src="/js/img-fallback.js"></script><!-- hexo injector head_end start -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.0.0"><link rel="alternate" href="/atom.xml" title="tripodxu的博客" type="application/atom+xml">
+</head><body><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+btf.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+
+</script><link rel="stylesheet" href="/css/big-counter.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><div class="bg-animation" id="web_bg" style="background-color: #f4f6f9;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">72</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">42</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives"><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags"><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories"><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/toys"><span> 小玩意</span></a></div><div class="menus_item"><a class="site-page" href="/skills"><span> Skills</span></a></div><div class="menus_item"><a class="site-page" href="/about"><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">tripodxu的博客</span></a><a class="nav-page-title" href="/"><span class="site-name">把五次崩盘装进同一块仪表盘</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives"><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags"><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories"><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/toys"><span> 小玩意</span></a></div><div class="menus_item"><a class="site-page" href="/skills"><span> Skills</span></a></div><div class="menus_item"><a class="site-page" href="/about"><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">把五次崩盘装进同一块仪表盘</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-01T12:00:00.000Z" title="发表于 2026-12-01 20:00:00">2026-12-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-01T17:11:32.457Z" title="更新于 2026-12-02 01:11:32">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E9%A1%B9%E7%9B%AE/">项目</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1.2k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>3分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><p>读金融史的时候，纸面上的句子总是写得太快：一行字过去，贝尔斯登已经易主；翻过一页，雷曼的商业票据市场彻底干涸。隔着十几年回头看，一切像早有定数的多米诺骨牌。可真正把人扔回 2006 年 6 月 1 日的交易台前，看着标普 500 停在 <code>1285.71</code>、VIX 只有温和的 <code>14.52</code>、国债收益率曲线还稳稳仰着正斜率，很少有人敢押上真金白银去赌两年后会地动山摇。</p>
+<p>CRISIS ENGINE 就是为了让人坐进那个还没出事的下午做的。目前它还在上线筹备阶段，线上子域尚未开放，先借已定型的终端实景，记下这套引擎为什么这样搭、准备开放哪些观察视角。</p>
+<span id="more"></span>
+
+<div class="ed-shell" data-ed-kind="note"></div>
+
+<dl class="ed-ledger">
+  <div class="ed-ledger-cell">
+    <dt>历史危机场景包</dt>
+    <dd>5 个<small>1929 / 1987 / 1997 / 2008 / 2023 SVB</small></dd>
+  </div>
+  <div class="ed-ledger-cell">
+    <dt>史实锚点校验</dt>
+    <dd>32 / 32<small>关键节点与宏观读数对齐历史记录</small></dd>
+  </div>
+  <div class="ed-ledger-cell">
+    <dt>联动观察视图</dt>
+    <dd>5 个<small>终端 / 传染拓扑 / 办公桌 / 平行宇宙 / 内核实验</small></dd>
+  </div>
+  <div class="ed-ledger-cell">
+    <dt>当前部署状态</dt>
+    <dd>筹备上线<small>独立子域部署与终验中</small></dd>
+  </div>
+</dl>
+
+<h2 id="同一套内核，五段不同的崩盘"><a href="#同一套内核，五段不同的崩盘" class="headerlink" title="同一套内核，五段不同的崩盘"></a>同一套内核，五段不同的崩盘</h2><p>写这类历史仿真器，最省事也最没意思的做法是把剧情写死在脚本里：日期走到某一天就硬弹一条破产弹窗，价格曲线照抄历史收盘价。那样做出来的只是带按钮的纪录片，你做多还是做空、央行救还是不救，市场纹丝不动。</p>
+<p>CRISIS ENGINE 走的是单核双轨、零硬编码场景包的路子。1929 年大萧条、1987 年黑色星期一、1997 年亚洲金融风暴、2008 年全球次贷海啸，以及 2023 年硅谷银行挤兑，这五段相隔近百年的风波全部封装成标准场景包，跑在同一套市场与银行间清算内核上。32 处关键历史锚点用来校准史实轨，保证你不加干预时，基准指数、政策利率和标志性危机节点能跟真实历史对上账；一旦你伸手交易或触发历史干预，仿真轨就会从史实轨上分叉出去。</p>
+<figure class="ed-plate ed-plate-wide">
+  <div class="ed-plate-frame">
+    <img src="/img/promo/09-crisis.png" alt="CRISIS ENGINE 专业金融终端界面，停留在 2006 年 6 月 1 日 2008 次贷风暴起点，展示 K 线、TED 利差、收益率曲线、ABX/CDO 瀑布与 CLOB 交易台" decoding="async">
+  </div>
+  <figcaption>2008 次贷风暴起点（2006-06-01）：顶部实时监测基准指数、政策利率、TED 利差、VIX 与 DebtRank 传染压力，右侧是最高四倍杠杆的多空交易台，底部盯着 ABX/CDO 分级瀑布。</figcaption>
+</figure>
+
+<h2 id="五个视角看同一场风暴"><a href="#五个视角看同一场风暴" class="headerlink" title="五个视角看同一场风暴"></a>五个视角看同一场风暴</h2><p>在上面这张 2008 次贷风暴的主终端画面里，你接手的角色是一家起始净值五千万美元的精品宏观与信用对冲基金（Scion Path），面对全市场三十只可交易标的，从标普 500、纳斯达克、VIX 到雷曼兄弟、贝尔斯登、AIG、华盛顿互惠、美林与房利美。主终端往下铺开五张平级工作台，把一场金融危机拆成五个能来回切换的切面：</p>
+<ol>
+<li><strong>专业金融终端</strong>：左侧看全市场三十只标的的仿真价与史实收盘对照，中央是带大盘双轨对比与日内微观桥接的 K 线，底下同步监控国债收益率曲线斜率，以及 <code>ABX.HE</code> 夹层（<code>BBB- [3%-8%]</code>）到优先层（<code>AAA [22%-100%]</code>）在恐慌相关性推高下的结构化信贷击穿瀑布；右侧则是带限价与市价撮合的 CLOB 多空交易台，最高允许四倍杠杆。</li>
+<li><strong>传染拓扑网络</strong>：把银行与非银金融机构画成资产负债互联网络，用 Eisenberg-Noe 清算均衡与 DebtRank 模型实时算出一家机构违约后，连锁减记如何沿同业敞口一层层外溢。</li>
+<li><strong>沉浸危机办公桌</strong>：把冷冰冰的指标翻译成交易员桌上的快讯、持仓警告与压力氛围，方便在关键节点做直觉判断。</li>
+<li><strong>平行宇宙对比</strong>：随时在工具栏点下分叉时间线，在 Web Worker 后台切出蒙特卡洛反事实分支，把如果不救贝尔斯登、或者提前降息的平行世界拉到同一张坐标纸上对照。</li>
+<li><strong>仿真内核实验室</strong>：打开引擎盖直接观察耦合系数、恐慌指数与清算迭代参数，适合边跑边核对模型反应。</li>
+</ol>
+<div class="ed-note">
+  <span class="ed-note-label">筹备上线说明</span>
+  CRISIS ENGINE 的在线子域仍在部署与最后核验阶段，本文只据实记录当前已定型的五个视图、五套历史场景包与 32 项史实锚点设计，不提前替未上线的性能与回归数据画押。等正式挂上 <code>*.logicc.top</code> 开放访问、跑完线上实测之后，再补写完整的工程复盘与开源说明。
+</div>
+
+<div class="ed-dossier">
+  <div class="ed-dossier-main">
+    <span class="ed-dossier-name">CRISIS ENGINE</span>
+    <span class="ed-dossier-host">*.logicc.top · 筹备上线</span>
+  </div>
+  <div class="ed-dossier-links">
+    <a class="ed-dossier-btn" href="/toys/#view=editorial">在展厅查看原图</a>
+    <a class="ed-dossier-link" href="/posts/6a3e91c4.html">同系列仿真：Stratify</a>
+    <a class="ed-dossier-link" href="/toys/">← 返回小玩意</a>
+  </div>
+</div>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="tripodxu的博客">tripodxu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://logicc.top/posts/5d2a64f8.html">https://logicc.top/posts/5d2a64f8.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://logicc.top" target="_blank">tripodxu的博客</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E9%A1%B9%E7%9B%AE/">项目</a><a class="post-meta__tags" href="/tags/%E4%BB%BF%E7%9C%9F/">仿真</a><a class="post-meta__tags" href="/tags/%E9%87%91%E8%9E%8D/">金融</a><a class="post-meta__tags" href="/tags/Web-Worker/">Web Worker</a></div><div class="post-share"><div class="social-share" data-image="/img/promo/09-crisis.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/posts/9b4d72e1.html" title="漏传一个参数，把整个社会跑反了"><img class="cover" src="/img/promo/07-stratify-lab.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">漏传一个参数，把整个社会跑反了</div></div><div class="info-2"><div class="info-item-1">复盘社会结构仿真系统 Stratify（rules-v19、105 项注册参数）从确定性内核到四千余场批量实验的工程与科学边界：一次静默回落 RandomPolicy 的脚本缺陷、跨 VPS 续跑实现 10/10 逐位复现，以及为什么宁可诚实宣判三态涌现未通过。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/9b4d72e1.html" title="漏传一个参数，把整个社会跑反了"><img class="cover" src="/img/promo/07-stratify-lab.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">漏传一个参数，把整个社会跑反了</div></div><div class="info-2"><div class="info-item-1">复盘社会结构仿真系统 Stratify（rules-v19、105 项注册参数）从确定性内核到四千余场批量实验的工程与科学边界：一次静默回落 RandomPolicy 的脚本缺陷、跨 VPS 续跑实现 10/10 逐位复现，以及为什么宁可诚实宣判三态涌现未通过。</div></div></div></a><a class="pagination-related" href="/posts/bb926a11.html" title="删掉的词又活了过来"><img class="cover" src="/img/promo/05-vocab-feedback.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-16</div><div class="info-item-2">删掉的词又活了过来</div></div><div class="info-2"><div class="info-item-1">一个雅思 3568 词刷词站跑了 46 天、82 次提交。最让人头疼的故障全都不抛异常：删掉的生词在另一台设备原地复活，切换账号写串命名空间，导出的备份被自家导入器全盘拒收。</div></div></div></a><a class="pagination-related" href="/posts/4aa2c2a.html" title="对手越强，模型越闭嘴"><img class="cover" src="/img/promo/01-jevqipan-data.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-28</div><div class="info-item-2">对手越强，模型越闭嘴</div></div><div class="info-2"><div class="info-item-1">把跑了一个月的五子棋系统当成自然实验，翻完 936 局、56,723 手归档棋谱：十四级确定性规则接管了 65% 到 76% 的落子，且对手思考越久模型越没机会发言；122 盘败局经逐手排查零失误，全部输在算不出强制胜。</div></div></div></a><a class="pagination-related" href="/posts/e2b6bfa3.html" title="琴声断在第三小节"><img class="cover" src="/img/promo/03-jevpiano-motif.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-28</div><div class="info-item-2">琴声断在第三小节</div></div><div class="info-2"><div class="info-item-1">一架浏览器里的即兴钢琴，上线后听到的第一句反馈是只能弹两小节。翻完 123 次提交、73 轮调音和 267 项单测，真正卡住实时生成系统的，往往在时限、接口粒度和对不上账的静默缺口里。</div></div></div></a><a class="pagination-related" href="/posts/6a3e91c4.html" title="把社会分层画成一块岩芯"><img class="cover" src="/img/promo/07-stratify.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">把社会分层画成一块岩芯</div></div><div class="info-2"><div class="info-item-1">一台能随时暂停、单步推进、切进任意个体视角，也能原地分叉平行宇宙的社会分层仿真器。五层社会结构按页岩到金矿脉画成地质剖面，所有规则与一百零五项参数全部敞开可调。</div></div></div></a><a class="pagination-related" href="/posts/16bb7f87.html" title="摇骰子比读者走得远"><img class="cover" src="/img/promo/02-jevtown-ladder.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-28</div><div class="info-item-2">摇骰子比读者走得远</div></div><div class="info-2"><div class="info-item-1">让大模型扮演读者通常靠生成评论，贵且无法复现。我反着做了一套概率判定系统：模型不写一个字，只返回分布。三臂实验却撞出一个反直觉的结果：摇骰子四波传遍全城，真实模型把冷淡草稿拦死在第一波。</div></div></div></a></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By tripodxu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.0.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><script src="/js/tw_cn.js?v=5.7.0"></script><div class="js-pjax"></div><div class="footer-running-time" style="text-align:center;padding:6px 0 2px;font-size:13px;color:#8b949c;">本站已运行：<span id="running-time">0 天 0 小时 0 分钟 0 秒</span></div><script>(function(){var s=new Date("2025-10-20T00:00:00");function u(){var n=new Date(),d=Math.floor((n-s)/1e3),D=Math.floor(d/86400);d-=D*86400;var H=Math.floor(d/3600)%24;d-=H*3600;var M=Math.floor(d/60)%60,S=d%60;var el=document.getElementById("running-time");if(el)el.innerText=D+" 天 "+H+" 小时 "+M+" 分钟 "+S+" 秒"}document.addEventListener("DOMContentLoaded",function(){u();setInterval(u,1e3)});})();</script><script>setTimeout(function(){var ns=document.querySelectorAll("[id^=busuanzi_value_]");for(var i=0;i<ns.length;i++){var el=ns[i];if(el.querySelector(".fa-spinner")||!el.textContent.trim()){var box=el.closest(".post-meta-data")||el.parentElement;if(box)box.style.display="none"}}},6000);</script><audio id="background-music" src="https://cdn.jsdelivr.net/gh/tripodxu/blog-picture-source@main/1.mp3" loop preload="none" style="display: none;"></audio><div id="music-control" style="position: fixed; bottom: 80px; right: 20px; z-index: 999; cursor: pointer; background: rgba(73, 177, 245, 0.8); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); transition: all 0.3s;" onclick="toggleMusic()">🎵</div><script>var musicPlaying = false; var audio = null; function toggleMusic() { if (!audio) { audio = document.getElementById("background-music"); if (audio) { audio.volume = 0.5; } } if (audio) { if (musicPlaying) { audio.pause(); musicPlaying = false; document.getElementById("music-control").innerHTML = "🎵"; } else { audio.play().then(function() { musicPlaying = true; document.getElementById("music-control").innerHTML = "⏸️"; }).catch(function(err) { console.log("Play failed:", err); alert("请点击页面任意位置后再试"); }); } } } document.addEventListener("DOMContentLoaded", function() { audio = document.getElementById("background-music"); if (audio) { audio.volume = 0.5; } });</script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-nest.min.js"></script><script id="click-show-text" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/click-show-text.min.js" data-mobile="false" data-text="I,LOVE,DEAD,GOD,(╯°□°）╯,¯\_(ツ)_/¯,( ͡° ͜ʖ ͡°),ಠ_ಠ,¯\_(シ)_/¯,ʕ•ᴥ•ʔ,ಠ╭╮ಠ,(◉_◉),¯\_(ಠ_ಠ)_/¯,(⊙_⊙),(&gt;_&lt;),(¬‿¬),(☉_☉),(ಥ_ಥ),(☉д⊙),0x4F!3A,E7@AC:D1#,\\x1$B[31&amp;m,sudo rm% -f,404_D$EAD,NUL:0x^00,hash#FA@1C,ptr=0x$BAD,ssh 1&amp;337,ini*t 6,└─$ /dev/nu&gt;ll,SIGKIL@L-9,0day_7#R4P,hex DEA?DBEEF,rm -rf /#,NOP s&lt;led,jmp *%e&amp;ax,__stac&amp;k_chk,base64 -@d,EOF:4!18" data-fontsize="15px" data-random="true" async="async"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜点什么，比如 极限、VCF、Cloudflare" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.0"></script></div></div></body></html>
