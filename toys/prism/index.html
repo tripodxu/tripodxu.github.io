@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>千面画廊 · PRISM GALLERY</title>
+<title>千面画廊 V1 · 暗色展厅</title>
+<link rel="stylesheet" href="./editions.css">
 <meta name="description" content="25 种风格的人像被棱镜切分、随机拼合成同一张脸——支持真 Voronoi 晶面、撕纸拼贴与光谱切片三种光学切法与 25 镜图鉴。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 28 26 4 26Z' fill='none' stroke='%239b82ff' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -459,6 +460,10 @@ a{color:inherit;text-decoration:none}
     <p class="kicker">ONE FACE · TWENTY-FIVE MIRRORS</p>
     <h1 class="title">千面<span class="sep">·</span>画廊</h1>
     <p class="sub">二十五面镜子，照同一张脸 —— 棱镜分光，每一次重组都是全新的切法</p>
+    <div class="gallery-versions" role="navigation" aria-label="画廊版本">
+      <span aria-current="page">V1 暗色展厅</span>
+      <a href="/toys/prism/v2/">V2 纸本图录</a>
+    </div>
   </header>
 
   <section id="mosaicFrame" aria-label="棱镜拼合画框">
@@ -901,8 +906,8 @@ for (var si = 0; si < TOTAL; si++){
     sheetGrid.appendChild(tile);
     sheetTiles.push({ tile: tile, img: tImg });
 
-    /* 双源加载与回退 */
-    var tried = false;
+    /* 两版共用站内肖像，加载失败时按原有顺序尝试外链。 */
+    var fallbacks = [CDN(FILE(i)), RAW(FILE(i))];
     tImg.addEventListener('load', function(){ tImg.classList.add('ld'); tile.classList.add('loaded'); });
     img.addEventListener('load', function(){
       img.classList.add('ld');
@@ -910,7 +915,7 @@ for (var si = 0; si < TOTAL; si++){
       settle(true);
     });
     img.addEventListener('error', function(){
-      if (!tried){ tried = true; img.src = RAW(FILE(i)); }
+      if (fallbacks.length){ img.src = fallbacks.shift(); }
       else {
         failed[i] = true;
         shard.classList.add('dead');
@@ -919,7 +924,7 @@ for (var si = 0; si < TOTAL; si++){
         settle(false);
       }
     });
-    img.src = CDN(FILE(i));
+    img.src = './portraits/' + pad(i + 1) + '.webp';
 
     shard.addEventListener('click', function(){ openLb(i); });
 

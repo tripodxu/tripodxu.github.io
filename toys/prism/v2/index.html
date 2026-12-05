@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>千面画廊 V2 · 纸本图录</title>
+  <meta name="description" content="同一张脸，二十五种画风。用棱镜、撕纸与光谱三种方式重组肖像，点开碎片看完整原画。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 27 17 3l13 24Z' fill='%23262520'/%3E%3Cpath d='m13 20 17 7H18Z' fill='%23cf492d'/%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="./contact-sheet.webp">
+  <link rel="stylesheet" href="./gallery.css">
+  <link rel="stylesheet" href="../editions.css">
+  <script defer src="./gallery.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="mark" viewBox="0 0 36 36"><path d="m2 29 18-26 14 26Z" fill="currentColor"/><path d="m20 3-6 16 20 10M2 29l12-10 5 10" fill="none" stroke="#f8f7f2" stroke-width="1.2"/><path d="m15 20 18 9H20Z" fill="#ce5132"/></symbol>
+      <symbol id="arrow-left" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M4 12h17"/></symbol>
+      <symbol id="arrow-right" viewBox="0 0 24 24"><path d="m14 5 7 7-7 7M20 12H3"/></symbol>
+      <symbol id="arrow-up" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c1.8 0 3.2-1.5 4.7-3.8M13.5 9.5C15 7.3 16.2 6 18 6h3m-4-4 4 4-4 4"/></symbol>
+      <symbol id="crystal" viewBox="0 0 32 26"><path d="M2 2h28v22H2zM9 2l4 8-3 8-8 1m11-9 8-2 9 4M21 8l2-6m-13 16 5 6m-2-14 8 7 9-2m-9 2-1 7"/></symbol>
+      <symbol id="paper" viewBox="0 0 32 26"><path d="M2 2h28v22H2zM16 2l-3 4 3 2-4 4 3 2-3 3 2 2-3 5m-9-13 4 1 2-2 4 2m3 2 4-2 3 2 3-2 5 1"/></symbol>
+      <symbol id="spectrum" viewBox="0 0 32 26"><path d="M2 2h28v22H2zM2 12 10 2M2 23 19 2M10 24 28 2M20 24l10-12"/></symbol>
+      <symbol id="cursor-icon" viewBox="0 0 24 24"><path d="m4 3 15 9-7 1.5L9 21Z"/></symbol>
+      <symbol id="grid-icon" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+    </defs>
+  </svg>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><b>千面画廊</b></div>
+      <nav aria-label="画廊导航">
+        <a href="/posts/7e1b49d3.html">作品手记<svg class="icon"><use href="#arrow-up"/></svg></a>
+        <a href="/toys/"><svg class="icon"><use href="#arrow-left"/></svg>返回小玩意</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="exhibit" aria-labelledby="exhibit-title">
+      <div class="intro">
+        <p class="eyebrow"><span></span>互动肖像实验 <i>/</i> PORTRAIT STUDY</p>
+        <h1 id="exhibit-title" lang="en">Prism<br><em>Gallery<span>.</span></em></h1>
+        <p class="lead">一张脸，二十五种画风。</p>
+        <p class="description">用三种切法重组同一幅肖像。点开任意碎片，<br class="desktop-break">看看藏在里面的那张原画。</p>
+        <div class="gallery-versions" role="navigation" aria-label="画廊版本">
+          <a href="/toys/prism/">V1 暗色展厅</a>
+          <span aria-current="page">V2 纸本图录</span>
+        </div>
+      </div>
+      <div class="controls">
+        <fieldset class="modes">
+          <legend>切割方式</legend>
+          <div class="mode-options">
+            <label><input type="radio" name="mode" value="voronoi" checked><span><svg class="mode-icon"><use href="#crystal"/></svg>棱镜</span></label>
+            <label><input type="radio" name="mode" value="jagged"><span><svg class="mode-icon"><use href="#paper"/></svg>撕纸</span></label>
+            <label><input type="radio" name="mode" value="slats"><span><svg class="mode-icon"><use href="#spectrum"/></svg>光谱</span></label>
+          </div>
+        </fieldset>
+        <div class="playback">
+          <button class="shuffle" id="shuffleBtn" type="button" aria-keyshortcuts="Space"><svg class="icon"><use href="#shuffle"/></svg>重新拼合<kbd>Space</kbd></button>
+          <button class="auto" id="autoBtn" type="button" role="switch" aria-checked="false" aria-keyshortcuts="A"><span class="toggle" aria-hidden="true"></span>自动放映</button>
+        </div>
+      </div>
+      <figure class="plate" aria-label="可交互的拼贴肖像">
+        <div class="board">
+          <div class="board-heading"><span class="live-mark">拼合预览</span><span class="figure-no">FIG. <b id="cutNo">001</b></span></div>
+          <div class="ruler ruler-left" aria-hidden="true"></div><div class="ruler ruler-right" aria-hidden="true"></div>
+          <div class="mount">
+            <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+            <div id="mosaic" role="group" aria-label="二十五块肖像碎片">
+              <img class="atlas-image" src="./contact-sheet.webp" alt="" fetchpriority="high" width="2400" height="3200">
+            </div>
+          </div>
+          <span class="board-mode" id="modeLabel" lang="en">Voronoi</span>
+        </div>
+        <figcaption class="plate-caption">
+          <span id="pieceHint"><svg class="icon"><use href="#cursor-icon"/></svg><span id="pieceText">点选碎片，查看原画</span></span>
+          <div id="specBar" class="swatches" role="group" aria-label="按色标查看原画"></div>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="archive" aria-labelledby="archive-title">
+      <div class="archive-heading">
+        <h2 id="archive-title">风格图鉴 <em lang="en">Contact Sheet</em></h2>
+        <button class="archive-link" id="sheetBtn" type="button" aria-keyshortcuts="G" aria-haspopup="dialog">查看全部 25 幅<svg class="icon"><use href="#arrow-right"/></svg></button>
+      </div>
+      <div class="previews" id="previewGrid"></div>
+    </section>
+  </main>
+  <dialog class="sheet-dialog" id="sheetDialog" aria-labelledby="sheetTitle">
+    <div class="dialog-header">
+      <h2 id="sheetTitle">风格图鉴 <em lang="en">Contact Sheet</em></h2>
+      <button class="icon-btn" type="button" id="sheetClose" aria-label="关闭图鉴" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="sheet-grid" id="sheetGrid"></div>
+  </dialog>
+  <dialog class="art-dialog" id="artDialog" aria-labelledby="artTitle">
+    <div class="dialog-header">
+      <span class="art-number" id="artNumber"></span>
+      <button class="icon-btn" id="artClose" type="button" aria-label="关闭原画" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="art-stage">
+      <button class="icon-btn previous" type="button" id="prevArt" aria-label="上一幅"><svg class="icon"><use href="#arrow-left"/></svg></button>
+      <img id="artImage" width="768" height="1024" alt="">
+      <button class="icon-btn next" type="button" id="nextArt" aria-label="下一幅"><svg class="icon"><use href="#arrow-right"/></svg></button>
+    </div>
+    <div class="art-caption"><h2 id="artTitle"></h2><a id="articleLink" href="/posts/d30a74bb.html" target="_blank" rel="noopener" hidden>相关文章 ↗</a><a id="originalLink" target="_blank" rel="noopener">高清原图 ↗</a></div>
+    <div class="art-strip" id="artStrip" role="group" aria-label="跳转至其他原画"></div>
+  </dialog>
+  <noscript><p>启用 JavaScript 后即可切割肖像和浏览图鉴。</p></noscript>
+</body>
+</html>

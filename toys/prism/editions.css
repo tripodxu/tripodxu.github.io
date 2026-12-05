@@ -1,0 +1,21 @@
+.gallery-versions {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 10px;
+  font: 12px/1.5 var(--sans);
+  letter-spacing: .035em;
+}
+.gallery-versions > * {
+  padding-block: 4px;
+  border-bottom: 1px solid transparent;
+}
+.gallery-versions [aria-current="page"] {
+  color: var(--red, #c7b7ff);
+  border-color: currentColor;
+}
+.gallery-versions a { color: var(--muted, #aab2bf); }
+.gallery-versions a:hover, .gallery-versions a:focus-visible {
+  color: var(--ink);
+  border-color: currentColor;
+}
